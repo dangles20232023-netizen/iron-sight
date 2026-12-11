@@ -27,17 +27,17 @@ function map(){
  box(28,.22,22,concrete,0,-.02,-5,false);
  const wallZ=(x,z1,z2,gap=0,gw=1.6,y=2.05,h=4.1,t=.38)=>{
    const lo=Math.min(z1,z2),hi=Math.max(z1,z2);
-   if(!gap){box(hi-lo,h,t,wall,(lo+hi)/2,y,x);return}
+   if(!gap){box(t,h,hi-lo,wall,x,y,(lo+hi)/2);return}
    const g0=Math.max(lo,gap-gw/2),g1=Math.min(hi,gap+gw/2);
-   if(g0>lo)box(g0-lo,h,t,wall,(lo+g0)/2,y,x);
-   if(hi>g1)box(hi-g1,h,t,wall,(g1+hi)/2,y,x);
+   if(g0>lo)box(t,h,g0-lo,wall,x,y,(lo+g0)/2);
+   if(hi>g1)box(t,h,hi-g1,wall,x,y,(g1+hi)/2);
  };
  const wallX=(z,x1,x2,gap=0,gw=1.6,y=2.05,h=4.1,t=.38)=>{
    const lo=Math.min(x1,x2),hi=Math.max(x1,x2);
-   if(!gap){box(t,h,hi-lo,wall,z,y,(lo+hi)/2);return}
+   if(!gap){box(hi-lo,h,t,wall,(lo+hi)/2,y,z);return}
    const g0=Math.max(lo,gap-gw/2),g1=Math.min(hi,gap+gw/2);
-   if(g0>lo)box(t,h,g0-lo,wall,z,y,(lo+g0)/2);
-   if(hi>g1)box(t,h,hi-g1,wall,z,y,(g1+hi)/2);
+   if(g0>lo)box(g0-lo,h,t,wall,(lo+g0)/2,y,z);
+   if(hi>g1)box(hi-g1,h,t,wall,(g1+hi)/2,y,z);
  };
  // Exterior perimeter with a single narrow front doorway.
  wallZ(-14,-16,6);wallZ(14,-16,6);wallX(-16,-14,14);wallX(6,-14,-1.7);wallX(6,1.7,14);
@@ -51,8 +51,8 @@ function map(){
  wallX(-13,-13,-7,-10,1.35);wallX(-13,1,13,7,1.35);
  wallX(4,-13,-8,-10.5,1.35);wallX(4,-4,4,0,1.35);wallX(4,8,13,10.5,1.35);
  // Upper floor slab pieces leave a real stairwell opening on the west side.
- box(9,.22,22,concrete,-9.5,4.05,-5,false);
- box(9,.22,22,concrete,9.5,4.05,-5,false);
+ box(4,.22,22,concrete,-12,4.05,-5,false);
+ box(20,.22,22,concrete,4,4.05,-5,false);
  box(10,.22,5,concrete,0,4.05,-13.5,false);box(10,.22,5,concrete,0,4.05,3.5,false);
  // Upper-floor exterior and partitions, with the same narrow-room layout.
  const upper=(x,z1,z2,gap=0,gw=1.7)=>wallZ(x,z1,z2,gap,gw,5.95,3.3,.38);
