@@ -24,47 +24,89 @@ function map(){
  const floorMat=new THREE.MeshStandardMaterial({color:0xffffff,map:groundTex,roughness:1});
  const concrete=mat(0xaaa99b),wall=mat(0x9a9b8d),trim=mat(0x555f5c),roof=mat(0x555e59),glass=new THREE.MeshStandardMaterial({color:0x38545a,roughness:.25,metalness:.2});
  const yard=box(64,.3,64,floorMat,0,-.18,0,false);
- // One compact house with a clear interior and two wide entrances.
- box(19,.22,15,concrete,0,-.02,-4,false);
- // Side walls.
- box(.55,4.2,15,wall,-9.25,2.1,-4);
- box(.55,4.2,15,wall,9.25,2.1,-4);
- // Rear wall with a centered doorway.
- box(19,4.2,.55,wall,0,2.1,-11.25);
- // Front wall split around a wide entrance.
- box(5.8,4.2,.55,wall,-6.6,2.1,3.25);
- box(5.8,4.2,.55,wall,6.6,2.1,3.25);
- // Flat roof with a broad open center section so the inside stays visible from the yard.
- box(19,.28,4.4,roof,0,4.2,-9.05,false);
- box(5.4,.28,6.2,roof,-6.8,4.2,-2.1,false);
- box(5.4,.28,6.2,roof,6.8,4.2,-2.1,false);
- // Simple windows, frames, and interior details; every piece sits against a wall or floor.
- for(let side of [-1,1]){
-   for(let z of [-8,0]){
-     box(.08,1.35,2.2,glass,side*8.96,2.45,z);
-     box(.14,.12,2.35,trim,side*8.9,3.15,z);
-     box(.14,.12,2.35,trim,side*8.9,1.75,z);
+ // Larger two-storey cutaway house. The open roof keeps both levels readable during play.
+ const hx=0,hz=-5,hw=28,hd=22;
+ box(hw,.22,hd,concrete,hx,-.02,hz,false);
+ // Ground-floor exterior walls, with a wide front entrance and rear passage.
+ box(.55,4.1,hd,wall,-14,2.05,hz);
+ box(.55,4.1,hd,wall,14,2.05,hz);
+ box(hw,4.1,.55,wall,0,2.05,-16);
+ box(10,4.1,.55,wall,-9,2.05,6);
+ box(10,4.1,.55,wall,9,2.05,6);
+ // Ground-floor room dividers: wide openings connect the rooms to a central hallway.
+ box(.35,3.7,8,wall,-5,1.85,-12);
+ box(.35,3.7,7,wall,5,1.85,-12);
+ box(8,3.7,.35,wall,-10,1.85,-7);
+ box(8,3.7,.35,wall,10,1.85,-7);
+ box(7,3.7,.35,wall,-10,1.85,0);
+ box(7,3.7,.35,wall,10,1.85,0);
+ // Doorway trim and interior room details.
+ for(let x of [-10,10]){
+   for(let z of [-13,-3,3]){
+     box(.08,1.5,1.9,glass,x+(x<0?.31:-.31),2.35,z);
+     box(.12,.12,2.05,trim,x+(x<0?.31:-.31),3.15,z);
    }
  }
- box(3.2,.12,.18,trim,-4.8,.12,-5.5,false);
- box(3.2,.12,.18,trim,4.8,.12,-5.5,false);
- // Yard boundary and a few grounded, low-profile props.
+ // Second-storey floor sections leave a broad central atrium open to the ground floor.
+ box(9,.22,22,concrete,-9,4.05,hz);
+ box(9,.22,22,concrete,9,4.05,hz);
+ box(10,.22,5,concrete,0,4.05,-13.5);
+ box(10,.22,5,concrete,0,4.05,3.5);
+ // Upper-storey outer walls and room partitions, deliberately kept below roof height.
+ box(.4,3.35,hd,wall,-14,5.85,hz);
+ box(.4,3.35,hd,wall,14,5.85,hz);
+ box(hw,3.35,.4,wall,0,5.85,-16);
+ box(10,3.35,.4,wall,-9,5.85,6);
+ box(10,3.35,.4,wall,9,5.85,6);
+ box(.3,3,7,wall,-9,5.55,-12);
+ box(.3,3,7,wall,9,5.55,-12);
+ box(7,3,.3,wall,-10,5.55,-7);
+ box(7,3,.3,wall,10,5.55,-7);
+ // Railings around the atrium and upper landing.
+ for(let x of [-4.5,4.5])box(.12,1.05,12,trim,x,4.68,-5);
+ box(9,1.05,.12,trim,0,4.68,1);
+ // Broad decorative stair run beside the atrium, with visible landings.
+ for(let i=0;i<9;i++)box(3.6,.22,.72,concrete,-8,0.18+i*.42,2.2-i*.72,false);
+ box(4,.2,3,concrete,-8,3.95,-5.2,false);
+ for(let i=0;i<7;i++)box(3.8,.18,.62,concrete,8,0.18+i*.48,-7+i*.62,false);
+ box(4,.2,2.5,concrete,8,3.95,-2.2,false);
+ // Upper-floor furniture-like cover and room details.
+ const wood=mat(0x75664f),soft=mat(0x777b72),green=mat(0x52664b);
+ for(let [x,z,y] of [[-10,-12,4.22],[-10,1,4.22],[10,-12,4.22],[10,1,4.22]]){
+   box(2.2,.65,1.25,wood,x,y+.32,z);
+   box(2.25,.08,1.3,trim,x,y+.69,z,false);
+ }
+ for(let [x,z] of [[-10,-12],[-10,1],[10,-12],[10,1]]){
+   box(2.1,.85,1.2,soft,x,.425,z);
+ }
+ // Ground-floor cover props, placed clear of the central hallway.
+ for(let [x,z] of [[-10,-13],[10,-13],[-10,2],[10,2],[-2,-14],[2,4]]){
+   box(1.8,1.05,1.5,wood,x,.525,z);
+   box(1.88,.08,1.58,trim,x,1.09,z,false);
+ }
+ // Simple window panels on both levels.
+ for(let side of [-1,1]){
+   for(let z of [-13,-5,3]){
+     box(.07,1.05,2.1,glass,side*13.72,2.55,z);
+     box(.07,.1,2.2,trim,side*13.68,3.12,z,false);
+     box(.07,1.05,2.1,glass,side*13.72,6.2,z);
+     box(.07,.1,2.2,trim,side*13.68,6.77,z,false);
+   }
+ }
+ // Yard boundary and grounded props; keep the exterior layout spacious.
  for(let x of [-31,31])box(.45,1.4,64,trim,x,.7,0);
  for(let z of [-31,31])box(64,1.4,.45,trim,0,.7,z);
- const crateMat=mat(0x75664f),barrierMat=mat(0x777b72),green=mat(0x52664b);
- for(let [x,z] of [[-18,-15],[18,-15],[-18,13],[18,13],[-24,2],[24,-2]]){
-   box(2,1.25,2,crateMat,x,.625,z);
+ for(let [x,z] of [[-19,-15],[19,-15],[-19,13],[19,13],[-25,2],[25,-2]]){
+   box(2,1.25,2,wood,x,.625,z);
    box(2.08,.08,2.08,trim,x,1.29,z,false);
  }
- for(let [x,z] of [[-13,11],[13,11],[-23,-20],[23,20]]){
-   box(4,.85,.75,barrierMat,x,.425,z);
- }
+ for(let [x,z] of [[-16,11],[16,11],[-23,-20],[23,20]])box(4,.85,.75,soft,x,.425,z);
  for(let [x,z] of [[-25,-24],[25,-24],[-25,24],[25,24],[-14,25],[14,-25]]){
    let shrub=new THREE.Mesh(new THREE.DodecahedronGeometry(.85,1),green);
    shrub.position.set(x,.62,z);shrub.scale.y=.72;shrub.castShadow=true;scene.add(shrub);
  }
- // Short, solid entrance steps make the front threshold easy to read.
- for(let i=0;i<3;i++)box(5.2,.16,.55,concrete,0,.08+i*.16,4.05+i*.52,false);
+ // Wide front threshold steps.
+ for(let i=0;i<3;i++)box(6,.16,.55,concrete,0,.08+i*.16,6.8+i*.52,false);
 }
 function weapon(){
  if(weaponGroup)camera.remove(weaponGroup);
