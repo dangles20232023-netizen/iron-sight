@@ -188,9 +188,9 @@ function ai(dt,t){
   let nearest=null,nearestDist=Infinity;
   for(let e of bots){if(!e.alive)continue;let d=Math.hypot(e.x-b.x,e.z-b.z);if(d<nearestDist&&d<25){nearest=e;nearestDist=d}}
   let moveX=0,moveZ=0,walking=false;
-  if(b.hp<35&&nearest){
+  if((b.hp<35||(nearest&&nearestDist<4))&&nearest){
    b.mode='retreat';let dx=b.x-nearest.x,dz=b.z-nearest.z,d=Math.hypot(dx,dz)||1;moveX=dx/d;moveZ=dz/d;
-   if(b.callout<=0){say(['I’m hit! Falling back!','Taking a breather!','Need a moment!'][Math.floor(Math.random()*3)]);b.callout=7+Math.random()*4}
+   if(b.callout<=0){say(['Falling back!','Giving myself some space!','Regrouping!'][Math.floor(Math.random()*3)]);b.callout=7+Math.random()*4}
   }else if(nearest){
    if(b.mode!=='engage'&&b.callout<=0){say(['Enemy spotted!','I see someone!','Contact ahead!'][Math.floor(Math.random()*3)]);b.callout=8+Math.random()*5}
    b.mode='engage';
