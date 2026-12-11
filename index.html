@@ -68,6 +68,92 @@ for(let [x,z] of [[-58,5],[58,-4],[-33,-52],[35,53],[-61,42],[62,-43]]){
   }
 }
 
+
+// Landmark and ambience pass: large recognizable scenery pieces and surface detail.
+let concreteEdge=mat(0x777b72,.96), fadedWhite=mat(0xb7b6a4,.9), safetyRed=mat(0x805044,.82), darkGlass=mat(0x26383b,.24,.22);
+function detailBox(w,h,d,m,x,y,z){return box(w,h,d,m,x,y,z,false)}
+// Large warehouse facade with roofline, loading doors, and clerestory windows.
+detailBox(25,9,1.1,mat(0x656c67),-49,4.5,-17);
+detailBox(26,.35,1.4,trim,-49,9.05,-17);
+for(let i=0;i<5;i++){
+  let x=-59+i*5;
+  detailBox(3.8,3.7,.12,mat(0x3b4747),x,2.1,-17.62);
+  detailBox(3.35,3.25,.08,mat(0x73786e),x,2.1,-17.7);
+  detailBox(.12,3.4,.1,metal,x-1.8,2.1,-17.78);
+  detailBox(.12,3.4,.1,metal,x+1.8,2.1,-17.78);
+  detailBox(3.6,.12,.12,metal,x,3.8,-17.78);
+}
+for(let i=0;i<8;i++)detailBox(1.7,.65,.16,darkGlass,-58+i*2.6,7.35,-17.62);
+// Elevated water tank and support legs as a distant skyline feature.
+cylinder(3.1,3.1,3.6,trim,51,10.5,-48);
+cylinder(3.2,3.2,.25,metal,51,12.35,-48);
+cylinder(3.25,3.25,.22,metal,51,8.65,-48);
+for(let a=0;a<4;a++){
+  let ang=a*Math.PI/2;
+  let leg=detailBox(.22,6.2,.22,metal,51+Math.cos(ang)*2.25,4.8,-48+Math.sin(ang)*2.25);
+  leg.rotation.y=-ang;
+}
+cylinder(.13,.13,4.5,pipe,51,14.8,-48);
+// Utility gantry, pipes, and overhead cable spans.
+for(let [x,z] of [[-65,-43],[-65,43],[65,-43],[65,43]]){
+  cylinder(.12,.16,8,metal,x,4,z);
+  detailBox(1.1,.16,.16,yellow,x,8,z);
+}
+for(let [x1,z1,x2,z2] of [[-65,-43,65,-43],[-65,43,65,43],[-65,-43,-65,43],[65,-43,65,43]]){
+  let dx=x2-x1,dz=z2-z1,len=Math.hypot(dx,dz);
+  let cable=detailBox(.045,.045,len,mat(0x343b39,.5,.55),(x1+x2)/2,7.8,(z1+z2)/2);
+  cable.rotation.y=Math.atan2(dx,dz);
+}
+// Surface markings: faded lane lines, parking bays, arrows, and drainage grates.
+for(let i=0;i<7;i++){
+  detailBox(.16,.012,5.5,fadedWhite,-24+i*1.1,.006,27);
+  detailBox(.16,.012,5.5,fadedWhite,-24+i*1.1,.006,33);
+}
+for(let i=0;i<5;i++){
+  detailBox(3.1,.014,.14,fadedWhite,20+i*4,.008,-30);
+  detailBox(.14,.014,5.5,fadedWhite,18+i*4,.008,-27.3);
+}
+for(let [x,z,rot] of [[-4,-26,0],[4,-26,0],[12,-26,0],[-12,26,Math.PI/2],[14,34,Math.PI/2]]){
+  let arrow=detailBox(1.2,.014,2.4,fadedWhite,x,.009,z);
+  arrow.rotation.y=rot;
+}
+for(let [x,z] of [[-35,4],[35,-5],[-5,47],[7,-47],[48,8],[-48,-6]]){
+  detailBox(2.6,.025,.45,metal,x,.012,z);
+  for(let k=-5;k<=5;k++)detailBox(.055,.03,.42,dark,x+k*.22,.025,z);
+}
+// Ground-level cable trays, drain channels, and small service fittings.
+for(let [x,z,len,rot] of [[-42,0,18,0],[42,0,18,0],[0,-57,16,Math.PI/2],[0,57,16,Math.PI/2]]){
+  let tray=detailBox(.38,.12,len,trim,x,.08,z);tray.rotation.y=rot;
+  for(let k=-5;k<=5;k++){let cap=detailBox(.46,.05,.12,metal,x,.16,z+k*1.45);cap.rotation.y=rot}
+}
+for(let [x,z] of [[-45,35],[45,-35],[-14,-58],[16,58],[58,12],[-58,-12]]){
+  detailBox(1.25,.06,.8,dark,x,.035,z);
+  for(let k=-3;k<=3;k++)detailBox(.06,.07,.72,metal,x+k*.17,.07,z);
+}
+// Small decorative service units and wall-mounted equipment.
+for(let [x,z] of [[-61,-18],[-38,-18],[47,-26],[47,25],[-48,25],[26,48]]){
+  detailBox(1.05,1.45,.65,mat(0x59635e),x,.73,z);
+  detailBox(.72,.42,.08,mat(0x252e2e),x,.95,z-.36);
+  detailBox(.18,.18,.1,safetyRed,x-.28,.95,z-.42);
+  detailBox(.18,.18,.1,yellow,x+.28,.95,z-.42);
+  for(let k=0;k<4;k++)detailBox(.72,.035,.08,metal,x,.48+k*.16,z-.39);
+}
+// More varied natural ground dressing at the outer edges of the yard.
+let grassMats=[mat(0x58634d,.98),mat(0x70775a,.98),mat(0x666c51,.98)];
+for(let i=0;i<95;i++){
+  let x=(Math.random()-.5)*150,z=(Math.random()-.5)*150;
+  if(Math.abs(x)<24&&Math.abs(z)<24)continue;
+  let tuft=new THREE.Mesh(new THREE.ConeGeometry(.09+Math.random()*.12,.28+Math.random()*.28,5),grassMats[i%grassMats.length]);
+  tuft.position.set(x,.12,z);tuft.rotation.y=Math.random()*Math.PI;tuft.castShadow=false;scene.add(tuft);
+}
+// Weathered stains and patches give the concrete and asphalt more visual variation.
+let stainMats=[new THREE.MeshBasicMaterial({color:0x555b53,transparent:true,opacity:.18,depthWrite:false}),new THREE.MeshBasicMaterial({color:0x8b806b,transparent:true,opacity:.16,depthWrite:false})];
+for(let i=0;i<38;i++){
+  let stain=new THREE.Mesh(new THREE.CircleGeometry(.35+Math.random()*1.15,12),stainMats[i%2]);
+  stain.rotation.x=-Math.PI/2;stain.rotation.z=Math.random()*Math.PI;
+  stain.position.set((Math.random()-.5)*145,-.088,(Math.random()-.5)*145);stain.scale.set(1+Math.random(),.45+Math.random()*.6,1);scene.add(stain);
+}
+
 }
 function weapon(){
  if(weaponGroup)camera.remove(weaponGroup);
