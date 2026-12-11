@@ -40,24 +40,51 @@ function map(){
    if(g0>lo)box(g0-lo,h,t,wall,(lo+g0)/2,y,z);
    if(hi>g1)box(hi-g1,h,t,wall,(g1+hi)/2,y,z);
  };
- // Single-storey building: a broad central hallway runs from the entrance to the rear.
- wallZ(-14,-16,-6);wallZ(-14,-4,6);wallZ(14,-16,-6);wallZ(14,-4,6);
+ // Single-storey building: broad central hallway with framed, usable-looking doorways.
+ // Side exterior walls are split around all three windows so every pane sits in a real opening.
+ for(let side of [-14,14]){
+   for(let [a,b] of [[-16,-14.15],[-11.85,-6.15],[-3.85,1.85],[4.15,6]]) wallZ(side,a,b);
+ }
  wallX(-16,-14,-1.8,0,3.6);wallX(-16,1.8,14,0,3.6);wallX(6,-14,-2.25);wallX(6,2.25,14);
- // Hallway boundaries have wide door openings into rooms on both sides.
- wallZ(-3.35,-16,6,-12,2.6);wallZ(-3.35,-16,6,-5,2.6);wallZ(-3.35,-16,6,2,2.6);
- wallZ(3.35,-16,6,-12,2.6);wallZ(3.35,-16,6,-5,2.6);wallZ(3.35,-16,6,2,2.6);
- // Side-room cross walls create a mix of larger and smaller spaces, with wide connecting doors.
+ // Hallway-to-room openings.
+ for(let x of [-3.35,3.35])for(let z of [-12,-5,2])wallZ(x,-16,6,z,2.6);
+ // Cross-walls divide the side rooms; each doorway is left open for movement.
  wallX(-10,-14,-3.35,-8.8,2.4);wallX(-2,-14,-3.35,-6.5,2.4);
  wallX(-10,3.35,14,8.8,2.4);wallX(-2,3.35,14,6.5,2.4);
- // A few partial dividers create smaller side rooms without narrowing the main circulation paths.
+ // Smaller side-room dividers.
  wallZ(-9,-15.8,-10.2,-13,2.0,2.05,4.1,.32);
  wallZ(9,-15.8,-10.2,13,2.0,2.05,4.1,.32);
  wallX(2.1,-13.7,-9.2,-11.5,1.9,2.05,4.1,.32);
  wallX(2.1,9.2,13.7,11.5,1.9,2.05,4.1,.32);
- // Windows and modest furniture stay against the edges, leaving open floor for movement.
+ // Glass windows with concrete sills, lintels and side jambs.
  for(let side of [-1,1])for(let z of [-13,-5,3]){
-   box(.07,1.05,2.0,glass,side*13.72,2.55,z);
+   box(.07,1.05,2.0,glass,side*13.78,2.55,z);
+   box(.34,.16,2.42,trim,side*13.78,1.93,z,false);
+   box(.34,.16,2.42,trim,side*13.78,3.17,z,false);
+   for(let dz of [-1.13,1.13])box(.34,1.25,.16,trim,side*13.78,2.55,z+dz,false);
  }
+ // Open hinged door leaves and sturdy frames. Leaves are swung aside and do not block movement.
+ function addDoor(x,z,alongZ,openSide=1){
+   const frame=mat(0x625d50),doorMat=mat(0x66513d),hinge=mat(0x343b39);
+   if(alongZ){
+     box(.2,2.25,.18,frame,x,1.12,z-1.28,false);box(.2,2.25,.18,frame,x,1.12,z+1.28,false);
+     box(.2,.18,2.72,frame,x,2.18,z,false);
+     const leaf=box(.13,2.08,2.35,doorMat,x+openSide*.28,1.08,z,false);
+     leaf.rotation.y=openSide*0.95;
+     box(.045,.08,.08,hinge,x+openSide*.28,1.05,z-openSide*.88,false);
+   }else{
+     box(.18,2.25,.2,frame,x-1.28,1.12,z,false);box(.18,2.25,.2,frame,x+1.28,1.12,z,false);
+     box(2.72,.18,.2,frame,x,2.18,z,false);
+     const leaf=box(2.35,2.08,.13,doorMat,x,1.08,z+openSide*.28,false);
+     leaf.rotation.y=openSide*0.95;
+     box(.08,.08,.045,hinge,x-openSide*.88,1.05,z+openSide*.28,false);
+   }
+ }
+ // Three doors on each side of the central hallway.
+ for(let x of [-3.35,3.35])for(let z of [-12,-5,2])addDoor(x,z,true,x<0?1:-1);
+ // Doors between the larger and smaller side rooms.
+ for(let z of [-10,-2]){addDoor(-8.8,z,false,1);addDoor(8.8,z,false,-1);}
+ // Windows and modest furniture stay against the edges, leaving open floor for movement.
  for(let [x,z,w,d] of [[-11,-13,1.8,1.1],[11,-13,1.8,1.1],[-11,-5,1.5,1],[11,-5,1.5,1],[-11,3,1.5,1],[11,3,1.5,1]]){
    box(w,.72,d,wood,x,.36,z);box(w+.08,.08,d+.08,trim,x,.76,z,false);
  }
