@@ -63,27 +63,29 @@ function map(){
    box(.34,.16,2.42,trim,side*13.78,3.17,z,false);
    for(let dz of [-1.13,1.13])box(.34,1.25,.16,trim,side*13.78,2.55,z+dz,false);
  }
- // Open hinged door leaves and sturdy frames. Leaves are swung aside and do not block movement.
- function addDoor(x,z,alongZ,openSide=1){
-   const frame=mat(0x625d50),doorMat=mat(0x66513d),hinge=mat(0x343b39);
+ // Interactive hinged doors. Door frames stay fixed; only the door leaf moves.
+ function addDoor(x,z,alongZ,openSide=1,label='ROOM DOOR'){
+   const frame=mat(0x625d50),doorMat=mat(0x66513d),hingeMat=mat(0x343b39);
+   let leaf;
    if(alongZ){
      box(.2,2.25,.18,frame,x,1.12,z-1.28,false);box(.2,2.25,.18,frame,x,1.12,z+1.28,false);
      box(.2,.18,2.72,frame,x,2.18,z,false);
-     const leaf=box(.13,2.08,2.35,doorMat,x+openSide*.28,1.08,z,false);
-     leaf.rotation.y=openSide*0.95;
-     box(.045,.08,.08,hinge,x+openSide*.28,1.05,z-openSide*.88,false);
+     leaf=box(.13,2.08,2.35,doorMat,x,1.08,z,false);
+     box(.07,.13,.12,hingeMat,x,1.08,z-openSide*1.12,false);
    }else{
      box(.18,2.25,.2,frame,x-1.28,1.12,z,false);box(.18,2.25,.2,frame,x+1.28,1.12,z,false);
      box(2.72,.18,.2,frame,x,2.18,z,false);
-     const leaf=box(2.35,2.08,.13,doorMat,x,1.08,z+openSide*.28,false);
-     leaf.rotation.y=openSide*0.95;
-     box(.08,.08,.045,hinge,x-openSide*.88,1.05,z+openSide*.28,false);
+     leaf=box(2.35,2.08,.13,doorMat,x,1.08,z,false);
+     box(.12,.13,.07,hingeMat,x-openSide*1.12,1.08,z,false);
    }
+   const collider={position:new THREE.Vector3(x,1.08,z),userData:{collider:{halfW:alongZ?.22:1.18,halfD:alongZ?1.18:.22,halfH:1.04}}};
+   solidMeshes.push(collider);
+   doors.push({leaf,collider,open:false,label,x,z,alongZ,openSide});
  }
- // Three doors on each side of the central hallway.
- for(let x of [-3.35,3.35])for(let z of [-12,-5,2])addDoor(x,z,true,x<0?1:-1);
- // Doors between the larger and smaller side rooms.
- for(let z of [-10,-2]){addDoor(-8.8,z,false,1);addDoor(8.8,z,false,-1);}
+ // Three interactive doors on each side of the central hallway.
+ for(let x of [-3.35,3.35])for(let z of [-12,-5,2])addDoor(x,z,true,x<0?1:-1,'HALLWAY DOOR');
+ // Interactive doors between the larger and smaller side rooms.
+ for(let z of [-10,-2]){addDoor(-8.8,z,false,1,'ROOM DOOR');addDoor(8.8,z,false,-1,'ROOM DOOR');}
  // Windows and modest furniture stay against the edges, leaving open floor for movement.
  for(let [x,z,w,d] of [[-11,-13,1.8,1.1],[11,-13,1.8,1.1],[-11,-5,1.5,1],[11,-5,1.5,1],[-11,3,1.5,1],[11,3,1.5,1]]){
    box(w,.72,d,wood,x,.36,z);box(w+.08,.08,d+.08,trim,x,.76,z,false);
@@ -233,12 +235,23 @@ function addDoor(x,z,rot=0,label='ACCESS DOOR'){
  solidMeshes.push(collider);doors.push({hinge,collider,open:false,label,x,z});
 }
 function interactDoor(){
- let near=null,best=3.8;
- for(let d of doors){let dist=Math.hypot(camera.position.x-d.x,camera.position.z-d.z);if(dist<best){near=d;best=dist}}
- if(!near){say('NO DOOR IN REACH');return}
+ let near=null,best=4.4;
+ for(const d of doors){
+   const dist=Math.hypot(camera.position.x-d.x,camera.position.z-d.z);
+   if(dist<best){near=d;best=dist}
+ }
+ if(!near){say('MOVE CLOSER TO A DOOR');return}
  near.open=!near.open;
- if(near.open){let i=solidMeshes.indexOf(near.collider);if(i>=0)solidMeshes.splice(i,1);near.hinge.rotation.y+=Math.PI/2;say(near.label+' OPENED')}
- else{near.hinge.rotation.y-=Math.PI/2;solidMeshes.push(near.collider);say(near.label+' CLOSED')}
+ const i=solidMeshes.indexOf(near.collider);
+ if(near.open){
+   if(i>=0)solidMeshes.splice(i,1);
+   near.leaf.rotation.y=near.openSide*Math.PI/2;
+   say(near.label+' OPENED');
+ }else{
+   near.leaf.rotation.y=0;
+   if(i<0)solidMeshes.push(near.collider);
+   say(near.label+' CLOSED');
+ }
 }
 function floorHeight(x,z){return 0;}function blocked(x,z,r,bottom=0,top=1.9){for(const o of solidMeshes){const c=o.userData.collider,p=o.position;if(p.y+c.halfH<=bottom||p.y-c.halfH>=top)continue;if(x+r>p.x-c.halfW&&x-r<p.x+c.halfW&&z+r>p.z-c.halfD&&z-r<p.z+c.halfD)return true}return false}function moveWithCollision(obj,dx,dz,r){let nx=obj.x+dx,nz=obj.z+dz;if(!blocked(nx,obj.z,r,0,1.9))obj.x=nx;if(!blocked(obj.x,nz,r,0,1.9))obj.z=nz;obj.g?.position.set(obj.x,0,obj.z)}
 function hurt(n){let a=Math.min(armor,n*.55);armor-=a;hp-=n-a;if(hp<=0){hp=0;finish(false)}hud()}
