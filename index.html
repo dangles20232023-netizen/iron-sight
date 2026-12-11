@@ -16,8 +16,81 @@ for(let [x,z,rot] of [[-31,-7,0],[31,8,Math.PI/2],[-8,32,0],[12,-34,Math.PI/2]])
 for(let [x,z] of [[-37,12],[38,-14],[-42,-31],[43,32]]){box(3,.18,2,pallet,x,.09,z,false);for(let k=-1;k<=1;k++)box(.12,.22,2.05,pipe,x+k*1.25,.2,z,false)}
 for(let [x,z] of [[-45,0],[45,0],[0,-48],[0,48]]){cylinder(.08,.12,4.8,pipe,x,2.4,z);let lamp=new THREE.Mesh(new THREE.BoxGeometry(.5,.18,.5),mat(0xb4b7a1,.25,.15));lamp.position.set(x,4.85,z);scene.add(lamp)}
 }
-function weapon(){if(weaponGroup)camera.remove(weaponGroup);weaponGroup=new THREE.Group();camera.add(weaponGroup);let d=defs[current],body=mat(d.color,.5,.45),black=mat(0x151b1d,.4,.55),glass=mat(0x182d2d,.15,.7);function part(w,h,l,m,x,y,z){let o=new THREE.Mesh(new THREE.BoxGeometry(w,h,l),m);o.position.set(x,y,z);weaponGroup.add(o)}part(.22,.18,.52,body,.18,-.16,-.58);part(.075,.075,.52,black,.18,-.12,-1.03);part(.13,.1,.14,body,.18,-.1,-.78);part(.12,.12,.13,black,.18,-.1,-.88);part(.1,.22,.14,black,.18,-.31,-.55);part(.09,.23,.12,body,.18,-.36,-.25);part(.17,.045,.18,black,.18,-.045,-.59);part(.1,.055,.1,glass,.18,.02,-.58);/* Centered, raised iron sights: a clear rear notch and taller front post. */part(.22,.045,.07,black,0,.075,-.57);part(.035,.12,.055,black,-.092,.14,-.57);part(.035,.12,.055,black,.092,.14,-.57);part(.055,.15,.055,black,0,.14,-.96);part(.19,.035,.16,black,0,.075,-.64);part(.22,.035,.12,black,0,.055,-.84);part(.045,.055,.18,black,.18,-.22,-.77);let sleeve=mat(0x34434a),glove=mat(0x303a37),skin=mat(0x9b8065);part(.19,.22,.34,sleeve,-.02,-.32,-.38);part(.14,.13,.19,glove,.08,-.27,-.54);part(.17,.22,.3,sleeve,.34,-.29,-.42);part(.14,.13,.19,glove,.29,-.23,-.59);if(current==='shotgun')part(.12,.12,.6,black,.18,-.14,-1.1);if(current==='marksman')part(.13,.12,.3,black,.18,-.015,-.58)}
-function bot(x,z){let g=new THREE.Group(),a=mat(0x59665e),d=mat(0x273233),v=mat(0xd09c4e,.25,.35);function p(w,h,l,m,X,Y,Z){let o=new THREE.Mesh(new THREE.BoxGeometry(w,h,l),m);o.position.set(X,Y,Z);o.castShadow=true;g.add(o);return o}p(.72,.85,.38,a,0,1.15,0);p(.54,.34,.12,mat(0x414b45,.75,.15),0,1.2,-.205);let head=new THREE.Mesh(new THREE.SphereGeometry(.22,28,20),d);head.position.set(0,1.83,0);head.castShadow=true;g.add(head);p(.29,.09,.025,v,0,1.82,-.21);for(let s of [-1,1]){let arm=p(.22,.72,.25,a,s*.51,1.18,0);arm.rotation.z=s*.08;let leg=p(.25,.72,.3,d,s*.2,.42,0);leg.rotation.z=-s*.04}p(.78,.12,.43,d,0,.78,0);g.position.set(x,0,z);scene.add(g);let b={g,hp:100,armor:35,alive:true,x,z,attack:0,seed:Math.random()*8};g.children.forEach(o=>o.userData.bot=b);return b}
+function weapon(){
+ if(weaponGroup)camera.remove(weaponGroup);
+ weaponGroup=new THREE.Group();camera.add(weaponGroup);
+ let d=defs[current],body=mat(d.color,.42,.58),black=mat(0x151b1d,.34,.72),edge=mat(0x68716d,.48,.65),rubber=mat(0x252d2b,.92,0),glass=mat(0x193c42,.12,.78),accent=mat(0x9b8a55,.55,.55);
+ function part(w,h,l,m,x,y,z){let o=new THREE.Mesh(new THREE.BoxGeometry(w,h,l),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;weaponGroup.add(o);return o}
+ function cyl(rad,len,m,x,y,z,axis='z'){let o=new THREE.Mesh(new THREE.CylinderGeometry(rad,rad,len,16),m);if(axis==='z')o.rotation.x=Math.PI/2;if(axis==='x')o.rotation.z=Math.PI/2;o.position.set(x,y,z);o.castShadow=true;weaponGroup.add(o);return o}
+ function sphere(rad,m,x,y,z){let o=new THREE.Mesh(new THREE.SphereGeometry(rad,12,10),m);o.position.set(x,y,z);weaponGroup.add(o);return o}
+ // Receiver and long upper assembly. All sight components share the barrel centreline x=.18.
+ part(.25,.2,.56,body,.18,-.16,-.58);
+ part(.18,.16,.44,black,.18,-.16,-.91);
+ part(.09,.09,.58,black,.18,-.12,-1.2);
+ part(.13,.11,.16,edge,.18,-.1,-.76);
+ part(.1,.23,.16,black,.18,-.31,-.55);
+ part(.105,.24,.13,body,.18,-.36,-.25);
+ part(.18,.055,.28,rubber,.18,-.22,-.28);
+ part(.19,.045,.2,black,.18,-.045,-.61);
+ part(.1,.06,.13,glass,.18,.005,-.61);
+ // Detailed top rail with individual raised cross-slots.
+ part(.13,.035,.72,black,.18,-.045,-.77);
+ for(let i=0;i<11;i++)part(.16,.018,.027,edge,.18,-.022,-.48-i*.057);
+ // Correctly centred iron sight: rear notch walls are symmetrical around x=.18.
+ part(.24,.05,.075,black,.18,.075,-.57);
+ part(.04,.14,.06,black,.06,.145,-.57);
+ part(.04,.14,.06,black,.30,.145,-.57);
+ part(.055,.035,.065,edge,.18,.222,-.57);
+ // Front post and protective ears, also centred on the exact barrel axis.
+ part(.075,.045,.09,black,.18,.075,-.99);
+ part(.045,.16,.06,black,.18,.17,-.99);
+ part(.045,.13,.06,black,.105,.15,-.99);
+ part(.045,.13,.06,black,.255,.15,-.99);
+ part(.09,.035,.08,edge,.18,.245,-.99);
+ // Rear sight adjustment knobs and small fasteners.
+ cyl(.043,.035,edge,.045,.09,-.57,'x');cyl(.043,.035,edge,.315,.09,-.57,'x');
+ for(let z of [-.42,-.7,-.94]){sphere(.018,accent,.055,-.08,z);sphere(.018,accent,.305,-.08,z)}
+ // Muzzle collar and front rim are decorative model details.
+ cyl(.075,.07,edge,.18,-.12,-1.24,'z');cyl(.052,.035,black,.18,-.12,-1.285,'z');
+ // Handguard ribs and inset side panels.
+ for(let side of [-1,1]){
+  part(.035,.13,.43,black,.18+side*.14,-.16,-.96);
+  for(let i=0;i<7;i++)part(.025,.035,.035,edge,.18+side*.165,-.16,-.79-i*.052);
+  for(let i=0;i<3;i++)sphere(.018,accent,.18+side*.164,-.09,-.82-i*.1);
+ }
+ // Magazine, trigger guard, grip texture and controls.
+ part(.15,.27,.2,black,.18,-.39,-.68);
+ for(let i=0;i<5;i++)part(.155,.018,.205,edge,.18,-.34-i*.043,-.68);
+ part(.12,.12,.035,black,.18,-.27,-.47);
+ part(.14,.035,.22,edge,.18,-.27,-.57);
+ part(.045,.14,.06,black,.18,-.28,-.5);
+ part(.045,.06,.13,accent,.315,-.12,-.62);
+ part(.04,.08,.12,black,.045,-.15,-.62);
+ // Hands and sleeves.
+ let sleeve=mat(0x34434a),glove=mat(0x303a37);
+ part(.19,.22,.34,sleeve,-.02,-.32,-.38);
+ part(.14,.13,.19,glove,.08,-.27,-.54);
+ part(.17,.22,.3,sleeve,.34,-.29,-.42);
+ part(.14,.13,.19,glove,.29,-.23,-.59);
+ // Each fictional weapon gets a distinct cosmetic top profile.
+ if(current==='shotgun'){
+  part(.16,.14,.66,black,.18,-.13,-1.17);
+  part(.2,.06,.28,rubber,.18,-.2,-.34);
+  for(let i=0;i<4;i++)part(.025,.045,.045,edge,.18,-.05,-.88-i*.075);
+ }else if(current==='marksman'){
+  part(.18,.12,.42,black,.18,.025,-.67);
+  cyl(.105,.34,black,.18,.035,-.73,'z');
+  cyl(.078,.02,glass,.18,.035,-.91,'z');
+  cyl(.078,.02,glass,.18,.035,-.55,'z');
+  part(.2,.045,.12,edge,.18,.13,-.73);
+ }else if(current==='smg'){
+  part(.17,.12,.28,black,.18,.005,-.68);
+  part(.11,.1,.2,edge,.18,.06,-.68);
+ }else{
+  part(.18,.09,.24,black,.18,.015,-.66);
+  part(.11,.06,.12,glass,.18,.065,-.66);
+ }
+}function bot(x,z){let g=new THREE.Group(),a=mat(0x59665e),d=mat(0x273233),v=mat(0xd09c4e,.25,.35);function p(w,h,l,m,X,Y,Z){let o=new THREE.Mesh(new THREE.BoxGeometry(w,h,l),m);o.position.set(X,Y,Z);o.castShadow=true;g.add(o);return o}p(.72,.85,.38,a,0,1.15,0);p(.54,.34,.12,mat(0x414b45,.75,.15),0,1.2,-.205);let head=new THREE.Mesh(new THREE.SphereGeometry(.22,28,20),d);head.position.set(0,1.83,0);head.castShadow=true;g.add(head);p(.29,.09,.025,v,0,1.82,-.21);for(let s of [-1,1]){let arm=p(.22,.72,.25,a,s*.51,1.18,0);arm.rotation.z=s*.08;let leg=p(.25,.72,.3,d,s*.2,.42,0);leg.rotation.z=-s*.04}p(.78,.12,.43,d,0,.78,0);g.position.set(x,0,z);scene.add(g);let b={g,hp:100,armor:35,alive:true,x,z,attack:0,seed:Math.random()*8};g.children.forEach(o=>o.userData.bot=b);return b}
 function wave(n){for(let i=0;i<n;i++){let a=i/n*Math.PI*2+Math.random()*.3,r=17+Math.random()*5;bots.push(bot(Math.cos(a)*r,Math.sin(a)*r-1))}hud()}
 function say(t){$('toast').textContent=t;toastUntil=performance.now()+1100}function equip(k){current=k;reloading=false;weapon();hud();say(defs[k].name)}function reload(){let a=ammo[current],d=defs[current];if(!running||reloading||a.mag===d.mag||a.res<=0)return;reloading=true;reloadAt=performance.now()+d.rel;say('RELOADING')}
 function fire(){if(!running||paused||!document.pointerLockElement)return;let d=defs[current],a=ammo[current],now=performance.now();if(reloading||now-lastShot<d.rate)return;if(a.mag<=0){say('PRESS R TO RELOAD');return}lastShot=now;a.mag--;hud();let muzzle=new THREE.Vector3(.18,-.14,-1.28);camera.localToWorld(muzzle);let aimDir=new THREE.Vector3();camera.getWorldDirection(aimDir);let tracerEnd=muzzle.clone().add(aimDir.multiplyScalar(34));let tracerGeo=new THREE.BufferGeometry().setFromPoints([muzzle,tracerEnd]);let tracer=new THREE.Line(tracerGeo,new THREE.LineBasicMaterial({color:0xffdf8a,transparent:true,opacity:.95}));scene.add(tracer);setTimeout(()=>{scene.remove(tracer);tracerGeo.dispose();tracer.material.dispose()},105);weaponGroup.position.z=-.045;setTimeout(()=>{if(weaponGroup)weaponGroup.position.z=0},55);let hit=false;for(let i=0;i<(d.pellets||1);i++){ray.setFromCamera(new THREE.Vector2((Math.random()-.5)*d.spread*2,(Math.random()-.5)*d.spread*2),camera);ray.far=120;let targets=solidMeshes.concat(bots.filter(b=>b.alive).flatMap(b=>b.g.children));let hits=ray.intersectObjects(targets,false);let end=muzzle.clone().add(ray.ray.direction.clone().multiplyScalar(120));if(hits.length){end.copy(hits[0].point);let b=hits[0].object.userData.bot;if(b&&b.alive){let dealt=d.dmg;let absorbed=Math.min(b.armor,dealt*.65);b.armor-=absorbed;b.hp-=dealt-absorbed;hit=true;say(b.armor>0?'ARMOR HIT':'HULL HIT');if(b.hp<=0)kill(b)}}if(i===0){let geo=new THREE.BufferGeometry().setFromPoints([muzzle,end]);let line=new THREE.Line(geo,new THREE.LineBasicMaterial({color:0xffdf8a,transparent:true,opacity:.95}));scene.add(line);setTimeout(()=>{scene.remove(line);geo.dispose();line.material.dispose()},105)}}if(hit&&!$('toast').textContent.includes('HIT'))say('TARGET HIT')}
