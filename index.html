@@ -20,67 +20,75 @@ button:hover{filter:brightness(1.12);transform:translateY(-1px)}
 const mat=(c,r=.8,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});function box(w,h,d,m,x,y,z,collidable=true){let o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);if(collidable){o.userData.collider={halfW:w/2,halfD:d/2,halfH:h/2};solidMeshes.push(o)}return o}function cylinder(a,b,h,m,x,y,z){let o=new THREE.Mesh(new THREE.CylinderGeometry(a,b,h,12),m);o.position.set(x,y,z);scene.add(o)}
 function makeSurfaceTexture(base, fleck, repeat){let c=document.createElement('canvas');c.width=c.height=512;let x=c.getContext('2d');x.fillStyle=base;x.fillRect(0,0,256,256);for(let i=0;i<5200;i++){let v=Math.floor(Math.random()*55)+35;x.fillStyle='rgba('+v+','+v+','+v+','+(Math.random()*.16)+')';let z=Math.random()*3+1;x.fillRect(Math.random()*256,Math.random()*256,z,z)}for(let i=0;i<34;i++){x.strokeStyle='rgba(20,25,23,.12)';x.lineWidth=1;x.beginPath();let px=Math.random()*256,py=Math.random()*256;x.moveTo(px,py);x.lineTo(px+(Math.random()-.5)*45,py+(Math.random()-.5)*45);x.stroke()}let t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(repeat,repeat);t.anisotropy=8;t.encoding=THREE.sRGBEncoding;return t}function init(){scene=new THREE.Scene();scene.background=new THREE.Color(0x87979a);scene.fog=new THREE.Fog(0x87979a,45,145);camera=new THREE.PerspectiveCamera(75,innerWidth/innerHeight,.08,180);camera.rotation.order='YXZ';scene.add(camera);bodyGroup=new THREE.Group();camera.add(bodyGroup);let suit=mat(0x35433f),vest=mat(0x56604f),darkCloth=mat(0x202a29),gloveMat=mat(0x303a37);function bodyPart(w,h,d,m,x,y,z){let o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;bodyGroup.add(o);return o}bodyPart(.82,.66,.34,vest,0,-1.03,-.48);bodyPart(.9,.18,.36,suit,0,-.67,-.48);bodyPart(.3,.52,.34,darkCloth,-.25,-1.53,-.38);bodyPart(.3,.52,.34,darkCloth,.25,-1.53,-.38);bodyPart(.34,.2,.36,suit,-.25,-1.84,-.4);bodyPart(.34,.2,.36,suit,.25,-1.84,-.4);for(let side of [-1,1]){bodyPart(.22,.36,.3,suit,side*.51,-.79,-.48);bodyPart(.19,.16,.27,gloveMat,side*.51,-.98,-.53)}renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;renderer.shadowMap.autoUpdate=true;$('game').appendChild(renderer.domElement);scene.add(new THREE.HemisphereLight(0xdce8e5,0x41483e,1.35));let sun=new THREE.DirectionalLight(0xfff0d8,2);sun.position.set(-18,28,12);sun.castShadow=true;sun.shadow.mapSize.set(3072,3072);sun.shadow.camera.left=-65;sun.shadow.camera.right=65;sun.shadow.camera.top=65;sun.shadow.camera.bottom=-65;sun.shadow.bias=-0.00025;sun.shadow.normalBias=.025;sun.shadow.radius=3;scene.add(sun);clock=new THREE.Clock();ray=new THREE.Raycaster();map();camera.position.set(0,1.7,23);weapon();window.addEventListener('resize',resize);renderer.domElement.addEventListener('click',()=>{if(running&&!paused)renderer.domElement.requestPointerLock()});document.addEventListener('pointerlockchange',()=>{if(running&&!document.pointerLockElement)pauseGame()});document.addEventListener('mousemove',e=>{if(document.pointerLockElement&&running&&!paused){yaw-=e.movementX*.0022;pitch-=e.movementY*.0022;pitch=Math.max(-1.45,Math.min(1.45,pitch));camera.rotation.set(pitch,yaw,0)}});document.addEventListener('keydown',e=>{if(waitingBind){if(e.code==='Escape'){waitingBind=null;renderBinds();return}binds[waitingBind]=e.code;waitingBind=null;saveBinds();e.preventDefault();return}keys[e.code]=true;if(e.code==='Escape'&&running&&!paused)pauseGame();if(e.code==='KeyE'&&running&&!paused)interactDoor();if(e.code===binds.reload)reload();if(e.code===binds.crouch&&!e.repeat){crouch=!crouch;prone=false;say(crouch?'CROUCH':'STANDING')}if(e.code===binds.prone&&!e.repeat){prone=!prone;crouch=false;say(prone?'PRONE':'STANDING')}if(e.code==='KeyG'&&!e.repeat)throwGrenade();if(e.code===binds.rifle)selectSlot(1);if(e.code===binds.smg)selectSlot(2);if(e.code==='Digit3')selectSlot(3);if(e.code==='Digit4')selectSlot(4)});document.addEventListener('keyup',e=>keys[e.code]=false);document.addEventListener('mousedown',e=>{if(e.button===0){mouse=true;if(running&&!paused&&!document.pointerLockElement)renderer.domElement.requestPointerLock();else fire()}});document.addEventListener('mouseup',e=>{if(e.button===0)mouse=false;if(e.button===2){aimMouse=false;aiming=false}});renderer.domElement.addEventListener('contextmenu',e=>e.preventDefault());document.addEventListener('mousedown',e=>{if(e.button===2&&running&&!paused){aimMouse=true;aiming=true}});animate()}
 function map(){
- const groundTex=makeSurfaceTexture('#777b70','#a09e8e',14);
- const floorMat=new THREE.MeshStandardMaterial({color:0xffffff,map:groundTex,roughness:1});
+ const groundTex=makeSurfaceTexture('#777b70','#a09e8e',14),floorMat=new THREE.MeshStandardMaterial({color:0xffffff,map:groundTex,roughness:1});
  const concrete=mat(0xaaa99b),wall=mat(0x858b82),trim=mat(0x555f5c),glass=new THREE.MeshStandardMaterial({color:0x38545a,roughness:.25,metalness:.2});
  box(64,.3,64,floorMat,0,-.18,0,false);
- // Compact two-storey building with a narrow entrance and a maze of small rooms.
- const hx=0,hz=-5,hw=28,hd=22;
- box(hw,.22,hd,concrete,hx,-.02,hz,false);
- // Ground-floor perimeter. The front doorway is only three metres wide.
- box(.55,4.1,hd,wall,-14,2.05,hz);box(.55,4.1,hd,wall,14,2.05,hz);
- box(hw,4.1,.55,wall,0,2.05,-16);
- box(12.5,4.1,.55,wall,-7.75,2.05,6);box(12.5,4.1,.55,wall,7.75,2.05,6);
- // Interior partitions with narrow door-sized gaps connecting small rooms.
- box(.35,3.8,7.5,wall,-5,1.9,-12.25);box(.35,3.8,7.5,wall,5,1.9,-12.25);
- box(5.6,3.8,.35,wall,-11.2,1.9,-7);box(5.6,3.8,.35,wall,11.2,1.9,-7);
- box(5.6,3.8,.35,wall,-11.2,1.9,0);box(5.6,3.8,.35,wall,11.2,1.9,0);
- // Extra cross-walls create small side rooms; leave 1.7m passages.
- box(7,3.8,.35,wall,-10.5,1.9,-3.5);box(7,3.8,.35,wall,10.5,1.9,-3.5);
- box(.35,3.8,4.4,wall,-9,1.9,2.8);box(.35,3.8,4.4,wall,9,1.9,2.8);
- // Narrow upper-floor rooms and corridors. A stairwell opening is left on the west side.
- box(9,.22,7.5,concrete,-9,4.05,-12.25,false);
- box(9,.22,7,concrete,-9,4.05,2.5,false);
- box(9,.22,22,concrete,9,4.05,hz,false);
+ // Dense two-storey block: compact rooms joined by narrow door openings.
+ box(28,.22,22,concrete,0,-.02,-5,false);
+ const wallZ=(x,z1,z2,gap=0,gw=1.6,y=2.05,h=4.1,t=.38)=>{
+   const lo=Math.min(z1,z2),hi=Math.max(z1,z2);
+   if(!gap){box(hi-lo,h,t,wall,(lo+hi)/2,y,x);return}
+   const g0=Math.max(lo,gap-gw/2),g1=Math.min(hi,gap+gw/2);
+   if(g0>lo)box(g0-lo,h,t,wall,(lo+g0)/2,y,x);
+   if(hi>g1)box(hi-g1,h,t,wall,(g1+hi)/2,y,x);
+ };
+ const wallX=(z,x1,x2,gap=0,gw=1.6,y=2.05,h=4.1,t=.38)=>{
+   const lo=Math.min(x1,x2),hi=Math.max(x1,x2);
+   if(!gap){box(t,h,hi-lo,wall,z,y,(lo+hi)/2);return}
+   const g0=Math.max(lo,gap-gw/2),g1=Math.min(hi,gap+gw/2);
+   if(g0>lo)box(t,h,g0-lo,wall,z,y,(lo+g0)/2);
+   if(hi>g1)box(t,h,hi-g1,wall,z,y,(g1+hi)/2);
+ };
+ // Exterior perimeter with a single narrow front doorway.
+ wallZ(-14,-16,6);wallZ(14,-16,6);wallX(-16,-14,14);wallX(6,-14,-1.7);wallX(6,1.7,14);
+ // Ground floor: a dense grid of small rooms and offset doorways.
+ wallZ(-7,-16,6,-11,1.55);wallZ(-7,-16,6,1.8,1.55);
+ wallZ(0,-16,6,-4.7,1.55);wallZ(7,-16,6,-11,1.55);wallZ(7,-16,6,2.2,1.55);
+ wallX(-9,-14,14,-10,1.55);wallX(-9,-14,14,0,1.55);wallX(-1,-14,14,-7,1.55);wallX(-1,-14,14,8,1.55);
+ wallX(3,-14,-7,-11,1.5);wallX(3,-7,14,10,1.5);
+ // Smaller internal partitions create little side rooms rather than broad open bays.
+ wallZ(-11,-8.6,-1.2,-5.1,1.35);wallZ(11,-8.6,-1.2,5.1,1.35);
+ wallX(-13,-13,-7,-10,1.35);wallX(-13,1,13,7,1.35);
+ wallX(4,-13,-8,-10.5,1.35);wallX(4,-4,4,0,1.35);wallX(4,8,13,10.5,1.35);
+ // Upper floor slab pieces leave a real stairwell opening on the west side.
+ box(9,.22,22,concrete,-9.5,4.05,-5,false);
+ box(9,.22,22,concrete,9.5,4.05,-5,false);
  box(10,.22,5,concrete,0,4.05,-13.5,false);box(10,.22,5,concrete,0,4.05,3.5,false);
- // Upper perimeter and room dividers.
- box(.4,3.35,hd,wall,-14,5.85,hz);box(.4,3.35,hd,wall,14,5.85,hz);
- box(hw,3.35,.4,wall,0,5.85,-16);
- box(12.5,3.35,.4,wall,-7.75,5.85,6);box(12.5,3.35,.4,wall,7.75,5.85,6);
- box(.3,3,7,wall,-9,5.55,-12);box(.3,3,7,wall,9,5.55,-12);
- box(5.5,3,.3,wall,-11.25,5.55,-7);box(5.5,3,.3,wall,11.25,5.55,-7);
- box(5.5,3,.3,wall,-11.25,5.55,0);box(5.5,3,.3,wall,11.25,5.55,0);
- box(7,3,.3,wall,-10.5,5.55,-3.5);box(7,3,.3,wall,10.5,5.55,-3.5);
- // Stair steps are visible geometry; floorHeight supplies a continuous walkable incline.
- for(let i=0;i<12;i++)box(3.8,.22,.72,concrete,-8,.18+i*.34,3.35-i*.68,false);
- box(4,.2,3,concrete,-8,3.98,-4.9,false);
- // Upper landing railings around the stair opening.
- box(.12,1.05,5,trim,-5.9,4.68,-1.8);box(.12,1.05,5,trim,-10.1,4.68,-1.8);
- // Room furniture and cover.
+ // Upper-floor exterior and partitions, with the same narrow-room layout.
+ const upper=(x,z1,z2,gap=0,gw=1.7)=>wallZ(x,z1,z2,gap,gw,5.95,3.3,.38);
+ const upperX=(z,x1,x2,gap=0,gw=1.7)=>wallX(z,x1,x2,gap,gw,5.95,3.3,.38);
+ upper(-14,-16,6);upper(14,-16,6);upperX(-16,-14,14);upperX(6,-14,-1.7);upperX(6,1.7,14);
+ upper(-7,-16,6,-11);upper(-7,-16,6,1.8);upper(0,-16,6,-4.7);upper(7,-16,6,-11);upper(7,-16,6,2.2);
+ upperX(-9,-14,14,-10);upperX(-9,-14,14,0);upperX(-1,-14,14,-7);upperX(-1,-14,14,8);
+ // Walkable staircase: a continuous inclined surface with visible individual treads.
+ const stairAngle=Math.atan(4/8.4);
+ const ramp=new THREE.Mesh(new THREE.BoxGeometry(3.8,.16,8.9),concrete);
+ ramp.position.set(-8,2,-.7);ramp.rotation.x=stairAngle;ramp.receiveShadow=true;ramp.castShadow=true;scene.add(ramp);
+ for(let i=0;i<12;i++){
+   const z=3.35-i*.7,y=.18+i*(4/12);
+   box(3.7,.16,.68,concrete,-8,y,z,false);
+ }
+ // Upper landing and open stairwell guard rails.
+ box(4,.18,2.2,concrete,-8,4.02,-5.35,false);
+ box(.14,1.05,7.8,trim,-10,4.62,-.6,false);box(.14,1.05,7.8,trim,-6,4.62,-.6,false);
+ // Low-profile furniture and cover in rooms.
  const wood=mat(0x75664f),soft=mat(0x777b72),green=mat(0x52664b);
- for(let [x,z] of [[-11,-12],[-7,-12],[7,-12],[11,-12],[-11,2],[7,2],[11,2]]){
-   box(1.8,.8,1.1,wood,x,.4,z);box(1.86,.08,1.16,trim,x,.84,z,false);
-   box(1.7,.85,1,soft,x,4.2+.425,z);
+ for(let [x,z] of [[-11,-13],[-3,-13],[4,-13],[11,-13],[-11,-5],[3,-5],[11,-5],[-11,2],[3,2],[11,2]]){
+   box(1.6,.75,1.05,wood,x,.375,z);box(1.68,.08,1.12,trim,x,.79,z,false);
+   box(1.5,.8,1,soft,x,4.45,z);
  }
- // Window panels on both storeys.
  for(let side of [-1,1])for(let z of [-13,-5,3]){
-   box(.07,1.05,2.1,glass,side*13.72,2.55,z);box(.07,1.05,2.1,glass,side*13.72,6.2,z);
+   box(.07,1.05,1.8,glass,side*13.72,2.55,z);box(.07,1.05,1.8,glass,side*13.72,6.25,z);
  }
- // Tight outdoor approach: staggered low walls and barriers instead of an empty yard.
- for(let x of [-31,31])box(.45,1.4,64,trim,x,.7,0);
- for(let z of [-31,31])box(64,1.4,.45,trim,0,.7,z);
- for(let [x,z,w,d] of [[-10,17,1,10],[10,17,1,10],[-18,8,9,.8],[18,8,9,.8],[-18,24,9,.8],[18,24,9,.8],[0,14,9,.8]]){
-   box(w,1.7,d,wall,x,.85,z);
+ // Exterior approach is a series of staggered wall lanes and small courtyards.
+ for(let x of [-31,31])box(.45,1.4,64,trim,x,.7,0);for(let z of [-31,31])box(64,1.4,.45,trim,0,.7,z);
+ wallX(12,-19,-7,-13,2,1.9,.42);wallX(12,1,19,10,2,1.9,.42);
+ wallX(18,-19,-3,-10,2,1.9,.42);wallX(18,3,19,11,2,1.9,.42);
+ wallZ(-20,7,24,15,2,1.9,.42);wallZ(20,7,24,15,2,1.9,.42);
+ for(let [x,z] of [[-22,4],[22,4],[-22,22],[22,22],[-17,-20],[17,-20]])box(2,1.25,2,wood,x,.625,z);
+ for(let [x,z] of [[-24,-24],[24,-24],[-24,27],[24,27],[-18,28],[18,28]]){
+   const shrub=new THREE.Mesh(new THREE.DodecahedronGeometry(.85,1),green);shrub.position.set(x,.62,z);shrub.scale.y=.72;shrub.castShadow=true;scene.add(shrub);
  }
- for(let [x,z] of [[-19,-15],[19,-15],[-19,13],[19,13],[-25,2],[25,-2]]){
-   box(2,1.25,2,wood,x,.625,z);box(2.08,.08,2.08,trim,x,1.29,z,false);
- }
- for(let [x,z] of [[-16,11],[16,11],[-23,-20],[23,20]])box(4,.85,.75,soft,x,.425,z);
- for(let [x,z] of [[-25,-24],[25,-24],[-25,24],[25,24],[-14,25],[14,-25]]){
-   let shrub=new THREE.Mesh(new THREE.DodecahedronGeometry(.85,1),green);shrub.position.set(x,.62,z);shrub.scale.y=.72;shrub.castShadow=true;scene.add(shrub);
- }
- // Small front threshold.
- for(let i=0;i<3;i++)box(3,.16,.55,concrete,0,.08+i*.16,6.8+i*.52,false);
 }
 function weapon(){
  if(weaponGroup)camera.remove(weaponGroup);
@@ -200,13 +208,13 @@ function interactDoor(){
  else{near.hinge.rotation.y-=Math.PI/2;solidMeshes.push(near.collider);say(near.label+' CLOSED')}
 }
 function floorHeight(x,z){
- // Walkable west stair ramp rises from the ground floor to the upper landing.
- if(x>-10.05&&x<-5.95&&z>=-4.7&&z<=3.7)return THREE.MathUtils.clamp((3.7-z)/8.4,0,1)*4;
- // Upper floor sections; the west stairwell itself remains open.
- if(z>=-16&&z<=6){
-   if(x>=-13.5&&x<=-4.5&&((z>=-16&&z<=-8.5)||(z>=-1&&z<=6)))return 4;
-   if(x>=4.5&&x<=13.5)return 4;
-   if(x>=-5&&x<=5&&((z>=-16&&z<=-11)||(z>=1&&z<=6)))return 4;
+ // Smooth continuous incline: the player gains height gradually while walking uphill.
+ if(x>=-9.95&&x<=-6.05&&z>=-5.15&&z<=3.65)return THREE.MathUtils.clamp((3.65-z)/8.8,0,1)*4;
+ // Upper level has a stairwell cut-out; the ramp itself bridges the two elevations.
+ if(x>=-13.9&&x<=13.9&&z>=-16&&z<=6){
+   if(x>=-13.9&&x<=-10.05)return 4;
+   if(x>=-5.95&&x<=13.9)return 4;
+   if(z<=-5.15||z>=3.65)return 4;
  }
  return 0;
 }
@@ -280,7 +288,7 @@ function ai(dt,t){
   b.g.position.y=walking?Math.abs(Math.sin(b.phase))*.035:0;
  }
 }
-function update(dt){if(!running||paused)return;let targetFov=aiming?61:75;camera.fov=THREE.MathUtils.lerp(camera.fov,targetFov,Math.min(1,dt*12));camera.updateProjectionMatrix();if(weaponGroup){weaponGroup.position.x=THREE.MathUtils.lerp(weaponGroup.position.x,aiming?-.18:0,Math.min(1,dt*14));weaponGroup.position.y=THREE.MathUtils.lerp(weaponGroup.position.y,aiming?-.055:-.18,Math.min(1,dt*14));weaponGroup.position.z=THREE.MathUtils.lerp(weaponGroup.position.z,aiming?-.055:0,Math.min(1,dt*14));}elapsed+=dt;if(weatherPoints){let p=weatherPoints.geometry.attributes.position.array;for(let i=1;i<p.length;i+=3){p[i]-=dt*19;if(p[i]<0){p[i]=34;p[i-1]=(Math.random()-.5)*150;p[i+1]=(Math.random()-.5)*150}}weatherPoints.geometry.attributes.position.needsUpdate=true}$('clock').textContent=new Date(elapsed*1000).toISOString().slice(14,19);if(reloading&&performance.now()>=reloadAt){let a=ammo[current],d=defs[current],n=Math.min(d.mag-a.mag,a.res);a.mag+=n;a.res-=n;reloading=false;hud()}if((mouse||down('fire'))&&defs[current].auto)fire();if(down('fire')&&!defs[current].auto)fire();aiming=aimMouse||down('aim');let f=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)),r=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw)),m=new THREE.Vector3();if(down('forward'))m.add(f);if(down('back'))m.sub(f);if(down('right'))m.add(r);if(down('left'))m.sub(r);if(m.lengthSq()){m.normalize();let sprinting=down('sprint')&&!crouch&&!prone;let speed=prone?1.25:(crouch?2.5:(sprinting?8.5:4.8));let dx=m.x*speed*dt,dz=m.z*speed*dt,nx=camera.position.x+dx,nz=camera.position.z+dz;if(!blocked(nx,camera.position.z,.42,camera.position.y-(prone?.55:crouch?1.12:1.7),camera.position.y+.15))camera.position.x=nx;if(!blocked(camera.position.x,nz,.42,camera.position.y-(crouch?1.12:1.7),camera.position.y+.15))camera.position.z=nz}if(down('jump')&&grounded){let ahead=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));let obstacle=blocked(camera.position.x+ahead.x*1.05,camera.position.z+ahead.z*1.05,.42,camera.position.y-(prone?.55:crouch?1.12:1.7),camera.position.y+.15);vaulting=obstacle;vy=obstacle?7.4:6.2;grounded=false;if(obstacle)say('VAULT')}vy-=16*dt;camera.position.y+=vy*dt;let stanceHeight=prone?.55:(crouch?1.12:1.7);let floor=floorHeight(camera.position.x,camera.position.z)+stanceHeight;if(camera.position.y<floor){camera.position.y=floor;vy=0;grounded=true}if(grounded&&vy===0)camera.position.y=THREE.MathUtils.lerp(camera.position.y,floor,Math.min(1,dt*14));if(vaulting&&grounded)vaulting=false;camera.position.x=THREE.MathUtils.clamp(camera.position.x,-25.5,25.5);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-25.5,25.5);ai(dt,elapsed);updateGrenades(dt);updateGadgets(dt);collectDrops();if(performance.now()>toastUntil){$('toast').textContent='';$('toast').classList.remove('visible')}}
+function update(dt){if(!running||paused)return;let targetFov=aiming?61:75;camera.fov=THREE.MathUtils.lerp(camera.fov,targetFov,Math.min(1,dt*12));camera.updateProjectionMatrix();if(weaponGroup){weaponGroup.position.x=THREE.MathUtils.lerp(weaponGroup.position.x,aiming?-.18:0,Math.min(1,dt*14));weaponGroup.position.y=THREE.MathUtils.lerp(weaponGroup.position.y,aiming?-.055:-.18,Math.min(1,dt*14));weaponGroup.position.z=THREE.MathUtils.lerp(weaponGroup.position.z,aiming?-.055:0,Math.min(1,dt*14));}elapsed+=dt;if(weatherPoints){let p=weatherPoints.geometry.attributes.position.array;for(let i=1;i<p.length;i+=3){p[i]-=dt*19;if(p[i]<0){p[i]=34;p[i-1]=(Math.random()-.5)*150;p[i+1]=(Math.random()-.5)*150}}weatherPoints.geometry.attributes.position.needsUpdate=true}$('clock').textContent=new Date(elapsed*1000).toISOString().slice(14,19);if(reloading&&performance.now()>=reloadAt){let a=ammo[current],d=defs[current],n=Math.min(d.mag-a.mag,a.res);a.mag+=n;a.res-=n;reloading=false;hud()}if((mouse||down('fire'))&&defs[current].auto)fire();if(down('fire')&&!defs[current].auto)fire();aiming=aimMouse||down('aim');let f=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)),r=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw)),m=new THREE.Vector3();if(down('forward'))m.add(f);if(down('back'))m.sub(f);if(down('right'))m.add(r);if(down('left'))m.sub(r);if(m.lengthSq()){m.normalize();let sprinting=down('sprint')&&!crouch&&!prone;let speed=prone?1.25:(crouch?2.5:(sprinting?8.5:4.8));let dx=m.x*speed*dt,dz=m.z*speed*dt,nx=camera.position.x+dx,nz=camera.position.z+dz;if(!blocked(nx,camera.position.z,.42,camera.position.y-(prone?.55:crouch?1.12:1.7),camera.position.y+.15))camera.position.x=nx;if(!blocked(camera.position.x,nz,.42,camera.position.y-(crouch?1.12:1.7),camera.position.y+.15))camera.position.z=nz}if(down('jump')&&grounded){let ahead=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));let obstacle=blocked(camera.position.x+ahead.x*1.05,camera.position.z+ahead.z*1.05,.42,camera.position.y-(prone?.55:crouch?1.12:1.7),camera.position.y+.15);vaulting=obstacle;vy=obstacle?7.4:6.2;grounded=false;if(obstacle)say('VAULT')}vy-=16*dt;camera.position.y+=vy*dt;let stanceHeight=prone?.55:(crouch?1.12:1.7);let floor=floorHeight(camera.position.x,camera.position.z)+stanceHeight;if(camera.position.y<floor){camera.position.y=floor;vy=0;grounded=true}if(grounded&&vy===0)camera.position.y=floor;if(vaulting&&grounded)vaulting=false;camera.position.x=THREE.MathUtils.clamp(camera.position.x,-25.5,25.5);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-25.5,25.5);ai(dt,elapsed);updateGrenades(dt);updateGadgets(dt);collectDrops();if(performance.now()>toastUntil){$('toast').textContent='';$('toast').classList.remove('visible')}}
 function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.04);update(dt);renderer.render(scene,camera)}function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)}
 $('openKeys').onclick=()=>{$('keySettings').style.display='flex';renderBinds()};$('closeKeys').onclick=()=>{$('keySettings').style.display='none';waitingBind=null};$('resetKeys').onclick=()=>{binds={...defaultBinds};saveBinds()};$('start').onclick=start;$('resume').onclick=()=>{paused=false;$('pause').style.display='none';renderer.domElement.requestPointerLock()};$('quit').onclick=()=>{running=false;paused=false;$('pause').style.display='none';$('hud').style.display='none';$('menu').style.display='flex';document.exitPointerLock?.()};$('again').onclick=start;$('endMenu').onclick=()=>{$('end').style.display='none';$('hud').style.display='none';$('menu').style.display='flex'};init();
 })();
