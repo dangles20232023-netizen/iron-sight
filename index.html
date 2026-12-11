@@ -234,44 +234,68 @@ function setWeather(kind){if(weatherPoints){scene.remove(weatherPoints);weatherP
 function pauseGame(){if(!running||paused)return;paused=true;$('pause').style.display='flex';document.exitPointerLock?.()}function finish(w){running=false;paused=false;document.exitPointerLock?.();$('end').style.display='flex';$('endTitle').textContent=w?'MISSION COMPLETE':'MISSION FAILED';$('endText').textContent='Final score: '+score+'. Targets neutralized: '+bots.filter(b=>!b.alive).length+'.'}
 function ai(dt,t){
  const patrols=[[-7,3],[7,3],[-7,10],[7,10],[0,13],[0,-1]];
+ function nearestOf(list,x,z,max=28){let best=null,bestD=max;for(const q of list){if(!q.alive)continue;let d=Math.hypot(q.x-x,q.z-z);if(d<bestD){best=q;bestD=d}}return best?{unit:best,dist:bestD}:null}
+ function supportBuddy(unit,teamList){let best=null,bestD=17;for(const mate of teamList){if(mate===unit||!mate.alive||mate.hp>=82)continue;let d=Math.hypot(mate.x-unit.x,mate.z-unit.z);if(d<bestD){best=mate;bestD=d}}return best?{unit:best,dist:bestD}:null}
+ function moveUnit(b,mx,mz,speed,dt){let len=Math.hypot(mx,mz);if(len<.04)return false;mx/=len;mz/=len;moveWithCollision(b,mx*speed*dt,mz*speed*dt,.42);return true}
+ function downUnit(b){if(!b.alive)return;b.alive=false;scene.remove(b.g);if(b.team==='enemy')kill(b);else{say('TEAMMATE DOWN');hud()}}
+ // Friendly squad: independently patrols, engages, falls back, and helps injured squadmates.
  for(let b of friendlies){
   if(!b.alive)continue;
   b.callout=(b.callout||0)-dt;b.attack=(b.attack||0)-dt;b.stateTime=(b.stateTime||0)-dt;
-  let nearest=null,nearestDist=Infinity;
-  for(let e of bots){if(!e.alive)continue;let d=Math.hypot(e.x-b.x,e.z-b.z);if(d<nearestDist&&d<25){nearest=e;nearestDist=d}}
-  let moveX=0,moveZ=0,walking=false;
-  if((b.hp<35||(nearest&&nearestDist<4))&&nearest){
-   b.mode='retreat';let dx=b.x-nearest.x,dz=b.z-nearest.z,d=Math.hypot(dx,dz)||1;moveX=dx/d;moveZ=dz/d;
-   if(b.callout<=0){say(['Falling back!','Giving myself some space!','Regrouping!'][Math.floor(Math.random()*3)]);b.callout=7+Math.random()*4}
-  }else if(nearest){
-   if(b.mode!=='engage'&&b.callout<=0){say(['Enemy spotted!','I see someone!','Contact ahead!'][Math.floor(Math.random()*3)]);b.callout=8+Math.random()*5}
-   b.mode='engage';
-   let side=friendlies.indexOf(b)%2===0?1:-1,dx=nearest.x-b.x,dz=nearest.z-b.z,d=Math.max(.01,Math.hypot(dx,dz));
-   if(nearestDist>10){moveX=dx/d;moveZ=dz/d}else if(nearestDist<5){moveX=-dx/d;moveZ=-dz/d}
-   moveX+=(-dz/d)*side*.32;moveZ+=(dx/d)*side*.32;
-   if(nearestDist<22&&b.attack<=0){
-    let eye=new THREE.Vector3(b.x,1.55,b.z),target=new THREE.Vector3(nearest.x,1.35,nearest.z),delta=target.clone().sub(eye),len=delta.length();
-    ray.set(eye,delta.clone().normalize());ray.far=Math.max(0,len-.4);
-    if(ray.intersectObjects(solidMeshes,false).length===0){
-     b.attack=1.05+Math.random()*.65;b.arms.forEach(a=>a.rotation.x=-.9);
-     nearest.hp-=8+Math.random()*5;if(nearest.hp<=0)kill(nearest);
-    }
+  let contact=nearestOf(bots,b.x,b.z,25),buddy=supportBuddy(b,friendlies),mx=0,mz=0,walking=false,aimingNow=false;
+  if(b.hp<32&&contact){b.mode='retreat';mx=b.x-contact.unit.x;mz=b.z-contact.unit.z;if(b.callout<=0){say('Falling back!');b.callout=8}}
+  else if(buddy&&(!contact||contact.dist>7)){
+   b.mode='assist';let dx=buddy.unit.x-b.x,dz=buddy.unit.z-b.z,d=Math.hypot(dx,dz)||1;if(d>2.1){mx=dx/d;mz=dz/d}else{b.mode='cover';aimingNow=true}
+   if(b.callout<=0){say('Moving to help a teammate!');b.callout=10}
+  }else if(contact){
+   b.mode='engage';let e=contact.unit,dx=e.x-b.x,dz=e.z-b.z,d=Math.hypot(dx,dz)||1;
+   if(contact.dist>9){mx=dx/d;mz=dz/d}else if(contact.dist<3.8){mx=-dx/d;mz=-dz/d}
+   let side=friendlies.indexOf(b)%2===0?1:-1;mx+=(-dz/d)*side*.18;mz+=(dx/d)*side*.18;
+   if(contact.dist<23&&b.attack<=0){
+    let eye=new THREE.Vector3(b.x,1.55,b.z),target=new THREE.Vector3(e.x,1.35,e.z),delta=target.clone().sub(eye),len=delta.length();ray.set(eye,delta.clone().normalize());ray.far=Math.max(0,len-.4);
+    if(ray.intersectObjects(solidMeshes,false).length===0){b.attack=1.05+Math.random()*.55;e.hp-=8+Math.random()*5;aimingNow=true;if(e.hp<=0)kill(e)}
    }
+   if(b.callout<=0){say('Contact ahead!');b.callout=10}
   }else{
-   let farFromPlayer=Math.hypot(camera.position.x-b.x,camera.position.z-b.z)>31;
-   if(farFromPlayer){b.mode='regroup';let dx=camera.position.x-b.x,dz=camera.position.z-b.z,d=Math.hypot(dx,dz)||1;moveX=dx/d;moveZ=dz/d}
-   else{
-    b.mode='patrol';if(!b.patrolTarget||Math.hypot(b.patrolTarget[0]-b.x,b.patrolTarget[1]-b.z)<1.2||b.stateTime<=0){b.patrolTarget=patrols[Math.floor(Math.random()*patrols.length)];b.stateTime=5+Math.random()*6}
-    let dx=b.patrolTarget[0]-b.x,dz=b.patrolTarget[1]-b.z,d=Math.hypot(dx,dz)||1;moveX=dx/d;moveZ=dz/d;
-   }
+   let far=Math.hypot(camera.position.x-b.x,camera.position.z-b.z)>31;
+   if(far){b.mode='regroup';let dx=camera.position.x-b.x,dz=camera.position.z-b.z,d=Math.hypot(dx,dz)||1;mx=dx/d;mz=dz/d}
+   else{b.mode='patrol';if(!b.patrolTarget||Math.hypot(b.patrolTarget[0]-b.x,b.patrolTarget[1]-b.z)<1.2||b.stateTime<=0){b.patrolTarget=patrols[Math.floor(Math.random()*patrols.length)];b.stateTime=5+Math.random()*6}let dx=b.patrolTarget[0]-b.x,dz=b.patrolTarget[1]-b.z,d=Math.hypot(dx,dz)||1;mx=dx/d;mz=dz/d}
   }
-  let len=Math.hypot(moveX,moveZ);if(len>.05){moveX/=len;moveZ/=len;let speed=b.mode==='retreat'?3.5:(b.mode==='regroup'?3.2:2.1);moveWithCollision(b,moveX*speed*dt,moveZ*speed*dt,.42);walking=true}
-  if(nearest)b.g.rotation.y=Math.atan2(nearest.x-b.x,nearest.z-b.z);else if(walking)b.g.rotation.y=Math.atan2(moveX,moveZ);
+  walking=moveUnit(b,mx,mz,b.mode==='retreat'?3.5:(b.mode==='regroup'||b.mode==='assist'?2.8:1.9),dt);
+  if(contact)b.g.rotation.y=Math.atan2(contact.unit.x-b.x,contact.unit.z-b.z);else if(walking)b.g.rotation.y=Math.atan2(mx,mz);
   b.phase+=dt*7;b.legs[0].rotation.x=walking?Math.sin(b.phase)*.55:0;b.legs[1].rotation.x=walking?-Math.sin(b.phase)*.55:0;
-  if(!nearest)b.arms.forEach((a,i)=>a.rotation.x=-.5+Math.sin(t*2+i+b.seed)*.035);
+  b.arms.forEach((arm,i)=>arm.rotation.x=aimingNow?-1.05:-.72+Math.sin(t*1.8+i+b.seed)*.025);
+  if(b.gun)b.gun.rotation.x=aimingNow?-.2:-.08;
   b.g.position.y=walking?Math.abs(Math.sin(b.phase))*.045:0;
  }
- for(let b of bots){if(!b.alive)continue;let dx=camera.position.x-b.x,dz=camera.position.z-b.z,dist=Math.hypot(dx,dz);if(mode==='range')continue;b.stateTime-=dt;if(b.stateTime<=0){b.stateTime=2.5+Math.random()*2;b.mode=b.hp<38?'retreat':(b.mode==='hold'?'advance':(b.seed%3<1?'hold':'advance'))}let moveX=0,moveZ=0;if(b.mode==='retreat'&&dist>0.1){moveX=-dx/dist;moveZ=-dz/dist}else if(b.mode==='advance'&&dist>9){moveX=dx/dist;moveZ=dz/dist}else if(b.mode==='patrol'){moveX=Math.sin(t*.5+b.seed)*.35;moveZ=Math.cos(t*.5+b.seed)*.35}if(Math.hypot(moveX,moveZ)>.01){let speed=(b.mode==='retreat'?2.5:1.35)*dt;moveWithCollision(b,moveX*speed,moveZ*speed,.44)}b.g.rotation.y=Math.atan2(dx,dz);b.phase+=dt*7;let walking=Math.hypot(moveX,moveZ)>.1;b.legs[0].rotation.x=walking?Math.sin(b.phase)*.48:0;b.legs[1].rotation.x=walking?-Math.sin(b.phase)*.48:0;b.arms.forEach((a,i)=>a.rotation.x=-.5+Math.sin(t*2+i+b.seed)*.025);b.g.position.y=walking?Math.abs(Math.sin(b.phase))*.035:0;b.attack-=dt;if(dist<23&&b.attack<=0){b.attack=1.7+Math.random();let eye=new THREE.Vector3(b.x,1.55,b.z),toPlayer=new THREE.Vector3(camera.position.x,camera.position.y-.12,camera.position.z),delta=toPlayer.clone().sub(eye),sightDistance=delta.length();ray.set(eye,delta.normalize());ray.far=Math.max(0,sightDistance-.35);let obstruction=ray.intersectObjects(solidMeshes,false);let hasLineOfSight=obstruction.length===0;if(hasLineOfSight&&b.mode!=='retreat'&&Math.random()<(prone?.18:.5)){b.arms.forEach(a=>a.rotation.x=-.9);hurt(6)}}}}
+ // Opposing squad: chooses between the player and friendly units, supports injured bots,
+ // and uses the same retreat / patrol / engagement state system.
+ for(let b of bots){
+  if(!b.alive||mode==='range')continue;
+  b.stateTime=(b.stateTime||0)-dt;b.attack=(b.attack||0)-dt;b.callout=(b.callout||0)-dt;
+  let playerD=Math.hypot(camera.position.x-b.x,camera.position.z-b.z),allyTarget=nearestOf(friendlies,b.x,b.z,26);
+  let target=allyTarget&&allyTarget.dist<playerD?{x:allyTarget.unit.x,z:allyTarget.unit.z,unit:allyTarget.unit,player:false,dist:allyTarget.dist}:{x:camera.position.x,z:camera.position.z,unit:null,player:true,dist:playerD};
+  let buddy=supportBuddy(b,bots),mx=0,mz=0,walking=false,aimingNow=false;
+  if(b.hp<32&&target.dist<24){b.mode='retreat';mx=b.x-target.x;mz=b.z-target.z}
+  else if(buddy&&target.dist>7){b.mode='assist';let dx=buddy.unit.x-b.x,dz=buddy.unit.z-b.z,d=Math.hypot(dx,dz)||1;if(d>2.1){mx=dx/d;mz=dz/d}else{b.mode='cover';aimingNow=true}}
+  else{
+   if(b.stateTime<=0){b.stateTime=2.5+Math.random()*2.5;b.mode=b.hp<48?'retreat':(Math.random()<.25?'hold':'advance')}
+   let dx=target.x-b.x,dz=target.z-b.z,d=Math.hypot(dx,dz)||1;
+   if(b.mode==='retreat'){mx=-dx/d;mz=-dz/d}
+   else if(b.mode==='advance'&&target.dist>8){mx=dx/d;mz=dz/d}
+   else if(b.mode==='patrol'){mx=Math.sin(t*.5+b.seed)*.35;mz=Math.cos(t*.5+b.seed)*.35}
+  }
+  walking=moveUnit(b,mx,mz,b.mode==='retreat'?2.8:(b.mode==='assist'?2.5:1.35),dt);
+  b.g.rotation.y=Math.atan2(target.x-b.x,target.z-b.z);
+  b.phase+=dt*7;b.legs[0].rotation.x=walking?Math.sin(b.phase)*.48:0;b.legs[1].rotation.x=walking?-Math.sin(b.phase)*.48:0;
+  let canSee=false;
+  if(target.dist<23){let eye=new THREE.Vector3(b.x,1.55,b.z),to=new THREE.Vector3(target.x,target.player?camera.position.y-.12:1.35,target.z),delta=to.clone().sub(eye),len=delta.length();ray.set(eye,delta.clone().normalize());ray.far=Math.max(0,len-.35);canSee=ray.intersectObjects(solidMeshes,false).length===0}
+  if(canSee&&b.mode!=='retreat'&&b.attack<=0){b.attack=1.6+Math.random()*.8;aimingNow=true;if(Math.random()<(prone?.18:.48)){if(target.player)hurt(5);else{target.unit.hp-=6+Math.random()*4;if(target.unit.hp<=0)downUnit(target.unit)}}}
+  b.arms.forEach((arm,i)=>arm.rotation.x=aimingNow?-1.02:-.7+Math.sin(t*2+i+b.seed)*.02);
+  if(b.gun)b.gun.rotation.x=aimingNow?-.18:-.08;
+  b.g.position.y=walking?Math.abs(Math.sin(b.phase))*.035:0;
+ }
+}
 function update(dt){if(!running||paused)return;let targetFov=aiming?61:75;camera.fov=THREE.MathUtils.lerp(camera.fov,targetFov,Math.min(1,dt*12));camera.updateProjectionMatrix();if(weaponGroup){weaponGroup.position.x=THREE.MathUtils.lerp(weaponGroup.position.x,aiming?-.18:0,Math.min(1,dt*14));weaponGroup.position.y=THREE.MathUtils.lerp(weaponGroup.position.y,aiming?-.055:-.18,Math.min(1,dt*14));weaponGroup.position.z=THREE.MathUtils.lerp(weaponGroup.position.z,aiming?-.055:0,Math.min(1,dt*14));}elapsed+=dt;if(weatherPoints){let p=weatherPoints.geometry.attributes.position.array;for(let i=1;i<p.length;i+=3){p[i]-=dt*19;if(p[i]<0){p[i]=34;p[i-1]=(Math.random()-.5)*150;p[i+1]=(Math.random()-.5)*150}}weatherPoints.geometry.attributes.position.needsUpdate=true}$('clock').textContent=new Date(elapsed*1000).toISOString().slice(14,19);if(reloading&&performance.now()>=reloadAt){let a=ammo[current],d=defs[current],n=Math.min(d.mag-a.mag,a.res);a.mag+=n;a.res-=n;reloading=false;hud()}if((mouse||down('fire'))&&defs[current].auto)fire();if(down('fire')&&!defs[current].auto)fire();aiming=aimMouse||down('aim');let f=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)),r=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw)),m=new THREE.Vector3();if(down('forward'))m.add(f);if(down('back'))m.sub(f);if(down('right'))m.add(r);if(down('left'))m.sub(r);if(m.lengthSq()){m.normalize();let sprinting=down('sprint')&&!crouch&&!prone;let speed=prone?1.25:(crouch?2.5:(sprinting?8.5:4.8));let dx=m.x*speed*dt,dz=m.z*speed*dt,nx=camera.position.x+dx,nz=camera.position.z+dz;if(!blocked(nx,camera.position.z,.42,camera.position.y-(prone?.55:crouch?1.12:1.7),camera.position.y+.15))camera.position.x=nx;if(!blocked(camera.position.x,nz,.42,camera.position.y-(crouch?1.12:1.7),camera.position.y+.15))camera.position.z=nz}if(down('jump')&&grounded){let ahead=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));let obstacle=blocked(camera.position.x+ahead.x*1.05,camera.position.z+ahead.z*1.05,.42,camera.position.y-(prone?.55:crouch?1.12:1.7),camera.position.y+.15);vaulting=obstacle;vy=obstacle?7.4:6.2;grounded=false;if(obstacle)say('VAULT')}vy-=16*dt;camera.position.y+=vy*dt;let stanceHeight=prone?.55:(crouch?1.12:1.7);let floor=floorHeight(camera.position.x,camera.position.z)+stanceHeight;if(camera.position.y<floor){camera.position.y=floor;vy=0;grounded=true}if(grounded&&vy===0)camera.position.y=THREE.MathUtils.lerp(camera.position.y,floor,Math.min(1,dt*14));if(vaulting&&grounded)vaulting=false;camera.position.x=THREE.MathUtils.clamp(camera.position.x,-25.5,25.5);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-25.5,25.5);ai(dt,elapsed);updateGrenades(dt);updateGadgets(dt);collectDrops();if(performance.now()>toastUntil){$('toast').textContent='';$('toast').classList.remove('visible')}}
 function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.04);update(dt);renderer.render(scene,camera)}function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)}
 $('openKeys').onclick=()=>{$('keySettings').style.display='flex';renderBinds()};$('closeKeys').onclick=()=>{$('keySettings').style.display='none';waitingBind=null};$('resetKeys').onclick=()=>{binds={...defaultBinds};saveBinds()};$('start').onclick=start;$('resume').onclick=()=>{paused=false;$('pause').style.display='none';renderer.domElement.requestPointerLock()};$('quit').onclick=()=>{running=false;paused=false;$('pause').style.display='none';$('hud').style.display='none';$('menu').style.display='flex';document.exitPointerLock?.()};$('again').onclick=start;$('endMenu').onclick=()=>{$('end').style.display='none';$('hud').style.display='none';$('menu').style.display='flex'};init();
