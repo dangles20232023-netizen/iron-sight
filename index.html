@@ -204,8 +204,7 @@ function floorHeight(x,z){
  if(x>-10.05&&x<-5.95&&z>=-4.7&&z<=3.7)return THREE.MathUtils.clamp((3.7-z)/8.4,0,1)*4;
  // Upper floor sections; the west stairwell itself remains open.
  if(z>=-16&&z<=6){
-   if(x>=-13.5&&x<=-10.15)return 4;
-   if(x>=-5.85&&x<=-4.5)return 4;
+   if(x>=-13.5&&x<=-4.5&&((z>=-16&&z<=-8.5)||(z>=-1&&z<=6)))return 4;
    if(x>=4.5&&x<=13.5)return 4;
    if(x>=-5&&x<=5&&((z>=-16&&z<=-11)||(z>=1&&z<=6)))return 4;
  }
