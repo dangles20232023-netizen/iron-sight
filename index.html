@@ -190,9 +190,13 @@ function weapon(){
  part(.18,.055,.28,rubber,.18,-.22,-.28);
  part(.19,.045,.2,black,.18,-.045,-.61);
  part(.1,.06,.13,glass,.18,.005,-.61);
- // Simplified fictional sight styling: one low, smooth decorative ridge.
- part(.16,.045,.62,black,.18,-.015,-.76);
- part(.19,.035,.12,edge,.18,.018,-.62);
+ // Tiny stylized decorative sight: a compact circular housing, not a long block.
+ part(.12,.025,.13,black,.18,.012,-.69);
+ const sightRing=new THREE.Mesh(new THREE.TorusGeometry(.047,.009,8,20),edge);
+ sightRing.position.set(.18,.067,-.69);sightRing.castShadow=true;weaponGroup.add(sightRing);
+ const sightFace=new THREE.Mesh(new THREE.CircleGeometry(.037,20),glass);
+ sightFace.position.set(.18,.067,-.681);weaponGroup.add(sightFace);
+ sphere(.012,accent,.18,.067,-.668);
  // Muzzle collar and front rim are decorative model details.
  cyl(.075,.07,edge,.18,-.12,-1.24,'z');cyl(.052,.035,black,.18,-.12,-1.285,'z');
  // Handguard ribs and inset side panels.
