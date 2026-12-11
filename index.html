@@ -22,91 +22,65 @@ function makeSurfaceTexture(base, fleck, repeat){let c=document.createElement('c
 function map(){
  const groundTex=makeSurfaceTexture('#777b70','#a09e8e',14);
  const floorMat=new THREE.MeshStandardMaterial({color:0xffffff,map:groundTex,roughness:1});
- const concrete=mat(0xaaa99b),wall=mat(0x9a9b8d),trim=mat(0x555f5c),roof=mat(0x555e59),glass=new THREE.MeshStandardMaterial({color:0x38545a,roughness:.25,metalness:.2});
- const yard=box(64,.3,64,floorMat,0,-.18,0,false);
- // Larger two-storey cutaway house. The open roof keeps both levels readable during play.
+ const concrete=mat(0xaaa99b),wall=mat(0x858b82),trim=mat(0x555f5c),glass=new THREE.MeshStandardMaterial({color:0x38545a,roughness:.25,metalness:.2});
+ box(64,.3,64,floorMat,0,-.18,0,false);
+ // Compact two-storey building with a narrow entrance and a maze of small rooms.
  const hx=0,hz=-5,hw=28,hd=22;
  box(hw,.22,hd,concrete,hx,-.02,hz,false);
- // Ground-floor exterior walls, with a wide front entrance and rear passage.
- box(.55,4.1,hd,wall,-14,2.05,hz);
- box(.55,4.1,hd,wall,14,2.05,hz);
+ // Ground-floor perimeter. The front doorway is only three metres wide.
+ box(.55,4.1,hd,wall,-14,2.05,hz);box(.55,4.1,hd,wall,14,2.05,hz);
  box(hw,4.1,.55,wall,0,2.05,-16);
- box(10,4.1,.55,wall,-9,2.05,6);
- box(10,4.1,.55,wall,9,2.05,6);
- // Ground-floor room dividers: wide openings connect the rooms to a central hallway.
- box(.35,3.7,8,wall,-5,1.85,-12);
- box(.35,3.7,7,wall,5,1.85,-12);
- box(8,3.7,.35,wall,-10,1.85,-7);
- box(8,3.7,.35,wall,10,1.85,-7);
- box(7,3.7,.35,wall,-10,1.85,0);
- box(7,3.7,.35,wall,10,1.85,0);
- // Doorway trim and interior room details.
- for(let x of [-10,10]){
-   for(let z of [-13,-3,3]){
-     box(.08,1.5,1.9,glass,x+(x<0?.31:-.31),2.35,z);
-     box(.12,.12,2.05,trim,x+(x<0?.31:-.31),3.15,z);
-   }
- }
- // Second-storey floor sections leave a broad central atrium open to the ground floor.
- box(9,.22,22,concrete,-9,4.05,hz);
- box(9,.22,22,concrete,9,4.05,hz);
- box(10,.22,5,concrete,0,4.05,-13.5);
- box(10,.22,5,concrete,0,4.05,3.5);
- // Upper-storey outer walls and room partitions, deliberately kept below roof height.
- box(.4,3.35,hd,wall,-14,5.85,hz);
- box(.4,3.35,hd,wall,14,5.85,hz);
+ box(12.5,4.1,.55,wall,-7.75,2.05,6);box(12.5,4.1,.55,wall,7.75,2.05,6);
+ // Interior partitions with narrow door-sized gaps connecting small rooms.
+ box(.35,3.8,7.5,wall,-5,1.9,-12.25);box(.35,3.8,7.5,wall,5,1.9,-12.25);
+ box(5.6,3.8,.35,wall,-11.2,1.9,-7);box(5.6,3.8,.35,wall,11.2,1.9,-7);
+ box(5.6,3.8,.35,wall,-11.2,1.9,0);box(5.6,3.8,.35,wall,11.2,1.9,0);
+ // Extra cross-walls create small side rooms; leave 1.7m passages.
+ box(7,3.8,.35,wall,-10.5,1.9,-3.5);box(7,3.8,.35,wall,10.5,1.9,-3.5);
+ box(.35,3.8,4.4,wall,-9,1.9,2.8);box(.35,3.8,4.4,wall,9,1.9,2.8);
+ // Narrow upper-floor rooms and corridors. A stairwell opening is left on the west side.
+ box(9,.22,7.5,concrete,-9,4.05,-12.25,false);
+ box(9,.22,7,concrete,-9,4.05,2.5,false);
+ box(9,.22,22,concrete,9,4.05,hz,false);
+ box(10,.22,5,concrete,0,4.05,-13.5,false);box(10,.22,5,concrete,0,4.05,3.5,false);
+ // Upper perimeter and room dividers.
+ box(.4,3.35,hd,wall,-14,5.85,hz);box(.4,3.35,hd,wall,14,5.85,hz);
  box(hw,3.35,.4,wall,0,5.85,-16);
- box(10,3.35,.4,wall,-9,5.85,6);
- box(10,3.35,.4,wall,9,5.85,6);
- box(.3,3,7,wall,-9,5.55,-12);
- box(.3,3,7,wall,9,5.55,-12);
- box(7,3,.3,wall,-10,5.55,-7);
- box(7,3,.3,wall,10,5.55,-7);
- // Railings around the atrium and upper landing.
- for(let x of [-4.5,4.5])box(.12,1.05,12,trim,x,4.68,-5);
- box(9,1.05,.12,trim,0,4.68,1);
- // Broad decorative stair run beside the atrium, with visible landings.
- for(let i=0;i<9;i++)box(3.6,.22,.72,concrete,-8,0.18+i*.42,2.2-i*.72,false);
- box(4,.2,3,concrete,-8,3.95,-5.2,false);
- for(let i=0;i<7;i++)box(3.8,.18,.62,concrete,8,0.18+i*.48,-7+i*.62,false);
- box(4,.2,2.5,concrete,8,3.95,-2.2,false);
- // Upper-floor furniture-like cover and room details.
+ box(12.5,3.35,.4,wall,-7.75,5.85,6);box(12.5,3.35,.4,wall,7.75,5.85,6);
+ box(.3,3,7,wall,-9,5.55,-12);box(.3,3,7,wall,9,5.55,-12);
+ box(5.5,3,.3,wall,-11.25,5.55,-7);box(5.5,3,.3,wall,11.25,5.55,-7);
+ box(5.5,3,.3,wall,-11.25,5.55,0);box(5.5,3,.3,wall,11.25,5.55,0);
+ box(7,3,.3,wall,-10.5,5.55,-3.5);box(7,3,.3,wall,10.5,5.55,-3.5);
+ // Stair steps are visible geometry; floorHeight supplies a continuous walkable incline.
+ for(let i=0;i<12;i++)box(3.8,.22,.72,concrete,-8,.18+i*.34,3.35-i*.68,false);
+ box(4,.2,3,concrete,-8,3.98,-4.9,false);
+ // Upper landing railings around the stair opening.
+ box(.12,1.05,5,trim,-5.9,4.68,-1.8);box(.12,1.05,5,trim,-10.1,4.68,-1.8);
+ // Room furniture and cover.
  const wood=mat(0x75664f),soft=mat(0x777b72),green=mat(0x52664b);
- for(let [x,z,y] of [[-10,-12,4.22],[-10,1,4.22],[10,-12,4.22],[10,1,4.22]]){
-   box(2.2,.65,1.25,wood,x,y+.32,z);
-   box(2.25,.08,1.3,trim,x,y+.69,z,false);
+ for(let [x,z] of [[-11,-12],[-7,-12],[7,-12],[11,-12],[-11,2],[7,2],[11,2]]){
+   box(1.8,.8,1.1,wood,x,.4,z);box(1.86,.08,1.16,trim,x,.84,z,false);
+   box(1.7,.85,1,soft,x,4.2+.425,z);
  }
- for(let [x,z] of [[-10,-12],[-10,1],[10,-12],[10,1]]){
-   box(2.1,.85,1.2,soft,x,.425,z);
+ // Window panels on both storeys.
+ for(let side of [-1,1])for(let z of [-13,-5,3]){
+   box(.07,1.05,2.1,glass,side*13.72,2.55,z);box(.07,1.05,2.1,glass,side*13.72,6.2,z);
  }
- // Ground-floor cover props, placed clear of the central hallway.
- for(let [x,z] of [[-10,-13],[10,-13],[-10,2],[10,2],[-2,-14],[2,4]]){
-   box(1.8,1.05,1.5,wood,x,.525,z);
-   box(1.88,.08,1.58,trim,x,1.09,z,false);
- }
- // Simple window panels on both levels.
- for(let side of [-1,1]){
-   for(let z of [-13,-5,3]){
-     box(.07,1.05,2.1,glass,side*13.72,2.55,z);
-     box(.07,.1,2.2,trim,side*13.68,3.12,z,false);
-     box(.07,1.05,2.1,glass,side*13.72,6.2,z);
-     box(.07,.1,2.2,trim,side*13.68,6.77,z,false);
-   }
- }
- // Yard boundary and grounded props; keep the exterior layout spacious.
+ // Tight outdoor approach: staggered low walls and barriers instead of an empty yard.
  for(let x of [-31,31])box(.45,1.4,64,trim,x,.7,0);
  for(let z of [-31,31])box(64,1.4,.45,trim,0,.7,z);
+ for(let [x,z,w,d] of [[-10,17,1,10],[10,17,1,10],[-18,8,9,.8],[18,8,9,.8],[-18,24,9,.8],[18,24,9,.8],[0,14,9,.8]]){
+   box(w,1.7,d,wall,x,.85,z);
+ }
  for(let [x,z] of [[-19,-15],[19,-15],[-19,13],[19,13],[-25,2],[25,-2]]){
-   box(2,1.25,2,wood,x,.625,z);
-   box(2.08,.08,2.08,trim,x,1.29,z,false);
+   box(2,1.25,2,wood,x,.625,z);box(2.08,.08,2.08,trim,x,1.29,z,false);
  }
  for(let [x,z] of [[-16,11],[16,11],[-23,-20],[23,20]])box(4,.85,.75,soft,x,.425,z);
  for(let [x,z] of [[-25,-24],[25,-24],[-25,24],[25,24],[-14,25],[14,-25]]){
-   let shrub=new THREE.Mesh(new THREE.DodecahedronGeometry(.85,1),green);
-   shrub.position.set(x,.62,z);shrub.scale.y=.72;shrub.castShadow=true;scene.add(shrub);
+   let shrub=new THREE.Mesh(new THREE.DodecahedronGeometry(.85,1),green);shrub.position.set(x,.62,z);shrub.scale.y=.72;shrub.castShadow=true;scene.add(shrub);
  }
- // Wide front threshold steps.
- for(let i=0;i<3;i++)box(6,.16,.55,concrete,0,.08+i*.16,6.8+i*.52,false);
+ // Small front threshold.
+ for(let i=0;i<3;i++)box(3,.16,.55,concrete,0,.08+i*.16,6.8+i*.52,false);
 }
 function weapon(){
  if(weaponGroup)camera.remove(weaponGroup);
@@ -225,7 +199,18 @@ function interactDoor(){
  if(near.open){let i=solidMeshes.indexOf(near.collider);if(i>=0)solidMeshes.splice(i,1);near.hinge.rotation.y+=Math.PI/2;say(near.label+' OPENED')}
  else{near.hinge.rotation.y-=Math.PI/2;solidMeshes.push(near.collider);say(near.label+' CLOSED')}
 }
-function floorHeight(x,z){return 0}
+function floorHeight(x,z){
+ // Walkable west stair ramp rises from the ground floor to the upper landing.
+ if(x>-10.05&&x<-5.95&&z>=-4.7&&z<=3.7)return THREE.MathUtils.clamp((3.7-z)/8.4,0,1)*4;
+ // Upper floor sections; the west stairwell itself remains open.
+ if(z>=-16&&z<=6){
+   if(x>=-13.5&&x<=-10.15)return 4;
+   if(x>=-5.85&&x<=-4.5)return 4;
+   if(x>=4.5&&x<=13.5)return 4;
+   if(x>=-5&&x<=5&&((z>=-16&&z<=-11)||(z>=1&&z<=6)))return 4;
+ }
+ return 0;
+}
 function blocked(x,z,r,bottom=0,top=1.9){for(const o of solidMeshes){const c=o.userData.collider,p=o.position;if(p.y+c.halfH<=bottom||p.y-c.halfH>=top)continue;if(x+r>p.x-c.halfW&&x-r<p.x+c.halfW&&z+r>p.z-c.halfD&&z-r<p.z+c.halfD)return true}return false}function moveWithCollision(obj,dx,dz,r){let nx=obj.x+dx,nz=obj.z+dz;if(!blocked(nx,obj.z,r,0,1.9))obj.x=nx;if(!blocked(obj.x,nz,r,0,1.9))obj.z=nz;obj.g?.position.set(obj.x,0,obj.z)}
 function hurt(n){let a=Math.min(armor,n*.55);armor-=a;hp-=n-a;if(hp<=0){hp=0;finish(false)}hud()}
 function hud(){$('health').textContent=Math.ceil(hp);$('armor').textContent=Math.ceil(armor);$('targets').textContent=bots.filter(b=>b.alive).length;if($('squad'))$('squad').textContent=friendlies.filter(b=>b.alive).length+' / 4';$('score').textContent='SCORE '+String(score).padStart(3,'0');$('sector').textContent=sector+' / '+sectorMax;for(let i=1;i<=2;i++){let k=gunSlots[i-1],d=defs[k],a=ammo[k];$('slotName'+i).textContent=d.name;$('slotAmmo'+i).textContent=(i===activeSlot&&reloading?'RELOAD':a.mag+' / '+a.res)}for(let i=1;i<=2;i++){let k=gadgetSlots[i-1];$('slotName'+(i+2)).textContent=gadgetName(k);$('slotAmmo'+(i+2)).textContent=gadgetCounts[k]+' LEFT'}for(let i=1;i<=4;i++)$('slot'+i).classList.toggle('active',activeSlot===i)}
