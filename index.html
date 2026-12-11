@@ -22,65 +22,45 @@ function makeSurfaceTexture(base, fleck, repeat){let c=document.createElement('c
 function map(){
  const groundTex=makeSurfaceTexture('#777b70','#a09e8e',14),floorMat=new THREE.MeshStandardMaterial({color:0xffffff,map:groundTex,roughness:1});
  const concrete=mat(0xaaa99b),wall=mat(0x858b82),trim=mat(0x555f5c),glass=new THREE.MeshStandardMaterial({color:0x38545a,roughness:.25,metalness:.2});
+ const wood=mat(0x75664f),soft=mat(0x777b72),green=mat(0x52664b);
  box(64,.3,64,floorMat,0,-.18,0,false);
- // Dense two-storey block: compact rooms joined by narrow door openings.
  box(28,.22,22,concrete,0,-.02,-5,false);
- const wallZ=(x,z1,z2,gap=0,gw=1.6,y=2.05,h=4.1,t=.38)=>{
+ const wallZ=(x,z1,z2,gap=0,gw=2.1,y=2.05,h=4.1,t=.38)=>{
    const lo=Math.min(z1,z2),hi=Math.max(z1,z2);
+   if(gap===null){box(t,h,hi-lo,wall,x,y,(lo+hi)/2);return}
    if(!gap){box(t,h,hi-lo,wall,x,y,(lo+hi)/2);return}
    const g0=Math.max(lo,gap-gw/2),g1=Math.min(hi,gap+gw/2);
    if(g0>lo)box(t,h,g0-lo,wall,x,y,(lo+g0)/2);
    if(hi>g1)box(t,h,hi-g1,wall,x,y,(g1+hi)/2);
  };
- const wallX=(z,x1,x2,gap=0,gw=1.6,y=2.05,h=4.1,t=.38)=>{
+ const wallX=(z,x1,x2,gap=0,gw=2.1,y=2.05,h=4.1,t=.38)=>{
    const lo=Math.min(x1,x2),hi=Math.max(x1,x2);
    if(!gap){box(hi-lo,h,t,wall,(lo+hi)/2,y,z);return}
    const g0=Math.max(lo,gap-gw/2),g1=Math.min(hi,gap+gw/2);
    if(g0>lo)box(g0-lo,h,t,wall,(lo+g0)/2,y,z);
    if(hi>g1)box(hi-g1,h,t,wall,(g1+hi)/2,y,z);
  };
- // Exterior perimeter with a single narrow front doorway.
- wallZ(-14,-16,6);wallZ(14,-16,6);wallX(-16,-14,14);wallX(6,-14,-1.7);wallX(6,1.7,14);
- // Ground floor: a dense grid of small rooms and offset doorways.
- wallZ(-7,-16,6,-11,1.55);wallZ(-7,-16,6,1.8,1.55);
- wallZ(0,-16,6,-4.7,1.55);wallZ(7,-16,6,-11,1.55);wallZ(7,-16,6,2.2,1.55);
- wallX(-9,-14,14,-10,1.55);wallX(-9,-14,14,0,1.55);wallX(-1,-14,14,-7,1.55);wallX(-1,-14,14,8,1.55);
- wallX(3,-14,-7,-11,1.5);wallX(3,-7,14,10,1.5);
- // Smaller internal partitions create little side rooms rather than broad open bays.
- wallZ(-11,-8.6,-1.2,-5.1,1.35);wallZ(11,-8.6,-1.2,5.1,1.35);
- wallX(-13,-13,-7,-10,1.35);wallX(-13,1,13,7,1.35);
- wallX(4,-13,-8,-10.5,1.35);wallX(4,-4,4,0,1.35);wallX(4,8,13,10.5,1.35);
- // Upper floor slab pieces leave a real stairwell opening on the west side.
- box(4,.22,22,concrete,-12,4.05,-5,false);
- box(20,.22,22,concrete,4,4.05,-5,false);
- box(10,.22,5,concrete,0,4.05,-13.5,false);box(10,.22,5,concrete,0,4.05,3.5,false);
- // Upper-floor exterior and partitions, with the same narrow-room layout.
- const upper=(x,z1,z2,gap=0,gw=1.7)=>wallZ(x,z1,z2,gap,gw,5.95,3.3,.38);
- const upperX=(z,x1,x2,gap=0,gw=1.7)=>wallX(z,x1,x2,gap,gw,5.95,3.3,.38);
- upper(-14,-16,6);upper(14,-16,6);upperX(-16,-14,14);upperX(6,-14,-1.7);upperX(6,1.7,14);
- upper(-7,-16,6,-11);upper(-7,-16,6,1.8);upper(0,-16,6,-4.7);upper(7,-16,6,-11);upper(7,-16,6,2.2);
- upperX(-9,-14,14,-10);upperX(-9,-14,14,0);upperX(-1,-14,14,-7);upperX(-1,-14,14,8);
- // Walkable staircase: a continuous inclined surface with visible individual treads.
- const stairAngle=Math.atan(4/8.4);
- const ramp=new THREE.Mesh(new THREE.BoxGeometry(3.8,.16,8.9),concrete);
- ramp.position.set(-8,2,-.7);ramp.rotation.x=stairAngle;ramp.receiveShadow=true;ramp.castShadow=true;scene.add(ramp);
- for(let i=0;i<12;i++){
-   const z=3.35-i*.7,y=.18+i*(4/12);
-   box(3.7,.16,.68,concrete,-8,y,z,false);
- }
- // Upper landing and open stairwell guard rails.
- box(4,.18,2.2,concrete,-8,4.02,-5.35,false);
- box(.14,1.05,7.8,trim,-10,4.62,-.6,false);box(.14,1.05,7.8,trim,-6,4.62,-.6,false);
- // Low-profile furniture and cover in rooms.
- const wood=mat(0x75664f),soft=mat(0x777b72),green=mat(0x52664b);
- for(let [x,z] of [[-11,-13],[-3,-13],[4,-13],[11,-13],[-11,-5],[3,-5],[11,-5],[-11,2],[3,2],[11,2]]){
-   box(1.6,.75,1.05,wood,x,.375,z);box(1.68,.08,1.12,trim,x,.79,z,false);
-   box(1.5,.8,1,soft,x,4.45,z);
- }
+ // Single-storey building: a broad central hallway runs from the entrance to the rear.
+ wallZ(-14,-16,6);wallZ(14,-16,6);wallX(-16,-14,14);wallX(6,-14,-2.25);wallX(6,2.25,14);
+ // Hallway boundaries have wide door openings into rooms on both sides.
+ wallZ(-3.35,-16,6,-12,2.6);wallZ(-3.35,-16,6,-5,2.6);wallZ(-3.35,-16,6,2,2.6);
+ wallZ(3.35,-16,6,-12,2.6);wallZ(3.35,-16,6,-5,2.6);wallZ(3.35,-16,6,2,2.6);
+ // Side-room cross walls create a mix of larger and smaller spaces, with wide connecting doors.
+ wallX(-10,-14,-3.35,-8.8,2.4);wallX(-2,-14,-3.35,-6.5,2.4);
+ wallX(-10,3.35,14,8.8,2.4);wallX(-2,3.35,14,6.5,2.4);
+ // A few partial dividers create smaller side rooms without narrowing the main circulation paths.
+ wallZ(-9,-15.8,-10.2,-13,2.0,2.05,4.1,.32);
+ wallZ(9,-15.8,-10.2,13,2.0,2.05,4.1,.32);
+ wallX(2.1,-13.7,-9.2,-11.5,1.9,2.05,4.1,.32);
+ wallX(2.1,9.2,13.7,11.5,1.9,2.05,4.1,.32);
+ // Windows and modest furniture stay against the edges, leaving open floor for movement.
  for(let side of [-1,1])for(let z of [-13,-5,3]){
-   box(.07,1.05,1.8,glass,side*13.72,2.55,z);box(.07,1.05,1.8,glass,side*13.72,6.25,z);
+   box(.07,1.05,2.0,glass,side*13.72,2.55,z);
  }
- // Exterior approach is a series of staggered wall lanes and small courtyards.
+ for(let [x,z,w,d] of [[-11,-13,1.8,1.1],[11,-13,1.8,1.1],[-11,-5,1.5,1],[11,-5,1.5,1],[-11,3,1.5,1],[11,3,1.5,1]]){
+   box(w,.72,d,wood,x,.36,z);box(w+.08,.08,d+.08,trim,x,.76,z,false);
+ }
+ // Low cover in the outer yard; the entrance remains clear and easy to find.
  for(let x of [-31,31])box(.45,1.4,64,trim,x,.7,0);for(let z of [-31,31])box(64,1.4,.45,trim,0,.7,z);
  wallX(12,-19,-7,-13,2,1.9,.42);wallX(12,1,19,10,2,1.9,.42);
  wallX(18,-19,-3,-10,2,1.9,.42);wallX(18,3,19,11,2,1.9,.42);
@@ -156,7 +136,7 @@ function weapon(){
 }function bot(x,z,team='enemy',index=0){let g=new THREE.Group(),isAlly=team==='ally',a=mat(isAlly?0x526c79:0x59665e),d=mat(0x273233),v=mat(isAlly?0x79c9d2:0xd09c4e,.25,.35),plateMat=new THREE.MeshStandardMaterial({color:isAlly?0x1265d8:0xc51f2d,roughness:.62,metalness:.12,emissive:isAlly?0x061c4a:0x43060a,emissiveIntensity:.35});function p(w,h,l,m,X,Y,Z){let o=new THREE.Mesh(new THREE.BoxGeometry(w,h,l),m);o.position.set(X,Y,Z);o.castShadow=true;g.add(o);return o}p(.72,.85,.38,a,0,1.15,0);p(.54,.34,.12,mat(0x414b45,.75,.15),0,1.2,-.205);p(.53,.49,.095,plateMat,0,1.2,-.275);p(.57,.09,.12,plateMat,0,1.48,-.22);for(let side of [-1,1])p(.2,.22,.28,plateMat,side*.43,1.48,-.03);let head=new THREE.Mesh(new THREE.SphereGeometry(.22,20,14),d);head.position.set(0,1.83,0);head.castShadow=true;g.add(head);p(.29,.09,.025,v,0,1.82,-.21);let arms=[],legs=[];for(let side of [-1,1]){let arm=p(.2,.62,.22,a,side*.43,1.23,-.12);arm.rotation.x=-.5;arms.push(arm);let leg=p(.25,.72,.3,d,side*.2,.42,0);legs.push(leg)}p(.78,.12,.43,d,0,.78,0);let gun=new THREE.Group(),gm=mat(0x20292a,.65,.25),gaccent=mat(team==='ally'?0x79c9d2:0xb7a46a);let receiver=new THREE.Mesh(new THREE.BoxGeometry(.13,.12,.48),gm);receiver.position.set(0,0,0);gun.add(receiver);let barrel=new THREE.Mesh(new THREE.BoxGeometry(.045,.045,.3),gm);barrel.position.set(0,.015,-.35);gun.add(barrel);let grip=new THREE.Mesh(new THREE.BoxGeometry(.07,.14,.1),gm);grip.position.set(0,-.1,.06);gun.add(grip);let mark=new THREE.Mesh(new THREE.BoxGeometry(.1,.025,.08),gaccent);mark.position.set(0,.075,-.04);gun.add(mark);gun.position.set(.24,1.28,-.35);gun.rotation.x=-.12;g.add(gun);
  let beacon=null;if(!isAlly){beacon=new THREE.Group();let glow=new THREE.MeshBasicMaterial({color:0xff2738});let tip=new THREE.Mesh(new THREE.ConeGeometry(.22,.48,4),glow);tip.position.y=2.85;beacon.add(tip);let halo=new THREE.Mesh(new THREE.TorusGeometry(.24,.035,6,16),new THREE.MeshBasicMaterial({color:0xff5964}));halo.rotation.x=Math.PI/2;halo.position.y=2.58;beacon.add(halo);g.add(beacon)}
  g.position.set(x,0,z);scene.add(g);let b={g,hp:100,armor:team==='ally'?0:35,alive:true,x,z,attack:0,seed:Math.random()*8,team,arms,legs,gun,beacon,phase:Math.random()*6,mode:team==='ally'?'patrol':['advance','hold','patrol'][index%3],stateTime:0,callout:Math.random()*4,patrolTarget:null};g.children.forEach(o=>o.userData.bot=b);return b}
-function wave(n){friendlies.forEach(b=>scene.remove(b.g));friendlies=[];for(let i=0;i<4;i++)friendlies.push(bot(-2.2+i*1.45,4.5+(i%2)*1.1,'ally',i));let enemySpawns=[[-5,-8],[0,-8],[5,-8],[-5,-3],[5,-3]];for(let i=0;i<n;i++){let p=enemySpawns[i%enemySpawns.length];bots.push(bot(p[0],p[1],'enemy',i))}hud()}
+function wave(n){friendlies.forEach(b=>scene.remove(b.g));friendlies=[];for(let i=0;i<4;i++)friendlies.push(bot(-2.2+i*1.45,4.5+(i%2)*1.1,'ally',i));let enemySpawns=[[-8,-13],[8,-13],[-8,-6],[8,-6],[0,-11]];for(let i=0;i<n;i++){let p=enemySpawns[i%enemySpawns.length];bots.push(bot(p[0],p[1],'enemy',i))}hud()}
 function say(t){$('toast').textContent=t;$('toast').classList.add('visible');toastUntil=performance.now()+2100}function equip(k){current=k;reloading=false;weapon();hud();say(defs[k].name)}function selectSlot(n){activeSlot=n;if(n<=2)equip(gunSlots[n-1]);else{reloading=false;hud();say(gadgetName(gadgetSlots[n-3])+' SELECTED')}}function gadgetName(k){return ({grenade:'GRENADE',camera:'SENSOR CAMERA',trap:'TRAINING TRAP'})[k]||k.toUpperCase()}function reload(){if(activeSlot>2)return;let a=ammo[current],d=defs[current];if(!running||reloading||a.mag===d.mag||a.res<=0)return;reloading=true;reloadAt=performance.now()+d.rel;say('RELOADING')}
 function throwGrenade(){
  if(!running||paused||!document.pointerLockElement)return;
@@ -207,18 +187,7 @@ function interactDoor(){
  if(near.open){let i=solidMeshes.indexOf(near.collider);if(i>=0)solidMeshes.splice(i,1);near.hinge.rotation.y+=Math.PI/2;say(near.label+' OPENED')}
  else{near.hinge.rotation.y-=Math.PI/2;solidMeshes.push(near.collider);say(near.label+' CLOSED')}
 }
-function floorHeight(x,z){
- // Smooth continuous incline: the player gains height gradually while walking uphill.
- if(x>=-9.95&&x<=-6.05&&z>=-5.15&&z<=3.65)return THREE.MathUtils.clamp((3.65-z)/8.8,0,1)*4;
- // Upper level has a stairwell cut-out; the ramp itself bridges the two elevations.
- if(x>=-13.9&&x<=13.9&&z>=-16&&z<=6){
-   if(x>=-13.9&&x<=-10.05)return 4;
-   if(x>=-5.95&&x<=13.9)return 4;
-   if(z<=-5.15||z>=3.65)return 4;
- }
- return 0;
-}
-function blocked(x,z,r,bottom=0,top=1.9){for(const o of solidMeshes){const c=o.userData.collider,p=o.position;if(p.y+c.halfH<=bottom||p.y-c.halfH>=top)continue;if(x+r>p.x-c.halfW&&x-r<p.x+c.halfW&&z+r>p.z-c.halfD&&z-r<p.z+c.halfD)return true}return false}function moveWithCollision(obj,dx,dz,r){let nx=obj.x+dx,nz=obj.z+dz;if(!blocked(nx,obj.z,r,0,1.9))obj.x=nx;if(!blocked(obj.x,nz,r,0,1.9))obj.z=nz;obj.g?.position.set(obj.x,0,obj.z)}
+function floorHeight(x,z){return 0;}function blocked(x,z,r,bottom=0,top=1.9){for(const o of solidMeshes){const c=o.userData.collider,p=o.position;if(p.y+c.halfH<=bottom||p.y-c.halfH>=top)continue;if(x+r>p.x-c.halfW&&x-r<p.x+c.halfW&&z+r>p.z-c.halfD&&z-r<p.z+c.halfD)return true}return false}function moveWithCollision(obj,dx,dz,r){let nx=obj.x+dx,nz=obj.z+dz;if(!blocked(nx,obj.z,r,0,1.9))obj.x=nx;if(!blocked(obj.x,nz,r,0,1.9))obj.z=nz;obj.g?.position.set(obj.x,0,obj.z)}
 function hurt(n){let a=Math.min(armor,n*.55);armor-=a;hp-=n-a;if(hp<=0){hp=0;finish(false)}hud()}
 function hud(){$('health').textContent=Math.ceil(hp);$('armor').textContent=Math.ceil(armor);$('targets').textContent=bots.filter(b=>b.alive).length;if($('squad'))$('squad').textContent=friendlies.filter(b=>b.alive).length+' / 4';$('score').textContent='SCORE '+String(score).padStart(3,'0');$('sector').textContent=sector+' / '+sectorMax;for(let i=1;i<=2;i++){let k=gunSlots[i-1],d=defs[k],a=ammo[k];$('slotName'+i).textContent=d.name;$('slotAmmo'+i).textContent=(i===activeSlot&&reloading?'RELOAD':a.mag+' / '+a.res)}for(let i=1;i<=2;i++){let k=gadgetSlots[i-1];$('slotName'+(i+2)).textContent=gadgetName(k);$('slotAmmo'+(i+2)).textContent=gadgetCounts[k]+' LEFT'}for(let i=1;i<=4;i++)$('slot'+i).classList.toggle('active',activeSlot===i)}
 function start(){setWeather($('weather').value);mode=$('mode').value;gunSlots=[$('loadoutGun1').value,$('loadoutGun2').value];gadgetSlots=[$('loadoutGear1').value,$('loadoutGear2').value];activeSlot=1;current=gunSlots[0];gadgetCounts={grenade:3,camera:2,trap:2};utilityObjects.forEach(o=>scene.remove(o.group));utilityObjects=[];score=0;hp=100;armor=50;sector=1;sectorMax=mode==='campaign'?3:mode==='bots'?5:1;roundTransition=false;dropItems.forEach(d=>scene.remove(d.group));dropItems=[];elapsed=0;bots.forEach(b=>scene.remove(b.g));bots=[];friendlies.forEach(b=>scene.remove(b.g));friendlies=[];for(let k in defs)ammo[k]={mag:defs[k].mag,res:defs[k].res};camera.position.set(0,1.7,23);camera.fov=75;camera.updateProjectionMatrix();aiming=false;yaw=pitch=vy=0;crouch=false;prone=false;vaulting=false;grenades.forEach(g=>scene.remove(g.group));grenades=[];weapon();$('objective').textContent=mode==='range'?'TRAINING RANGE — FREE PRACTICE':mode==='explore'?'FREE ROAM — MAP EXPLORATION':mode==='campaign'?'CAMPAIGN — SECTOR 1':'BOT MATCH — HOSTILE SQUAD';wave(mode==='explore'?0:5);$('menu').style.display='none';$('pause').style.display='none';$('end').style.display='none';$('hud').style.display='block';running=true;paused=false;clock.getDelta();hud();renderer.domElement.requestPointerLock()}
