@@ -1,5 +1,19 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>OPERATION: IRON SIGHT</title><style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#111820;color:#eef4ef;font-family:Arial,sans-serif}canvas{display:block}#game{position:fixed;inset:0}.screen{position:fixed;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;background:#050a0ddd}.panel{width:min(540px,94vw);padding:30px;background:#0a1016ed;border:1px solid #aab6b433;box-shadow:0 20px 70px #0008}.kicker{color:#b7e36a;font-size:11px;font-weight:bold;letter-spacing:3px}.title{font-size:clamp(38px,6vw,68px);font-weight:900;line-height:.92;margin:14px 0}.title span{color:#b7e36a}p{color:#b8c4c0;line-height:1.5}label{display:block;color:#c4ceca;font-size:11px;letter-spacing:1px;margin:18px 0 7px}select,button,input{font:inherit}select{width:100%;padding:12px;background:#182329;color:white;border:1px solid #42504e}button{cursor:pointer;border:0;padding:13px 18px;font-weight:800;letter-spacing:1px;text-transform:uppercase}.primary{background:#b7e36a;color:#111a13;width:100%;margin-top:22px}.secondary{background:#263238;color:white;width:100%;margin-top:10px}.settingsBtn{background:#34434a;color:#eaf0ec;width:100%;margin-top:9px}.bindRow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #ffffff18;font-size:12px}.bindRow button{min-width:112px;padding:9px;background:#26383b;color:#d9edb4}.bindRow button.waiting{background:#b7e36a;color:#101710}#keySettings{position:fixed;inset:0;z-index:9;display:none;align-items:center;justify-content:center;background:#020608e8}#keyPanel{width:min(500px,94vw);max-height:88vh;overflow:auto;padding:24px;background:#0b1419;border:1px solid #aab6b455;box-shadow:0 20px 70px #000a}#keyPanel h2{margin:8px 0 4px}#keyPanel .note{margin-bottom:12px}.note{font-size:11px;color:#879591;line-height:1.55;margin-top:16px}#menu{position:fixed;inset:0;z-index:5;display:flex;align-items:center;padding:5vw;background:linear-gradient(90deg,#050a0df2,#050a0d99 55%,#050a0d22)}#hud{position:fixed;inset:0;pointer-events:none;display:none}#top{position:absolute;top:16px;left:50%;transform:translateX(-50%);background:#091014c9;padding:10px 16px;border:1px solid #fff2;font-size:11px;white-space:nowrap}#objective{color:#b7e36a;font-weight:bold}#stats,#weapon{position:absolute;bottom:20px;background:#091014d9;border:1px solid #fff2;padding:12px 16px;min-width:175px}#stats{left:20px}#weapon{right:20px;text-align:right}.row{display:flex;justify-content:space-between;gap:20px;font-size:12px;margin:5px 0;color:#b9c4c0}.row b{color:white}#weaponName{font-weight:900}#ammo{font-size:25px;font-weight:900;color:#b7e36a}#cross{position:absolute;left:50%;top:50%;width:12px;height:12px;transform:translate(-50%,-50%)}#cross:before,#cross:after{content:"";position:absolute;background:#fff;box-shadow:0 0 4px #000}#cross:before{width:1px;height:10px;left:5.5px;top:1px}#cross:after{height:1px;width:10px;left:1px;top:5.5px}#cross.aiming{opacity:.18}#aimHint{position:absolute;left:50%;top:calc(50% + 22px);transform:translateX(-50%);font-size:9px;color:#dce6dc;text-shadow:0 1px 4px #000;opacity:0;letter-spacing:1px}#cross.aiming+#aimHint{opacity:.8}#help{position:absolute;right:16px;top:16px;text-align:right;font-size:10px;line-height:1.6;text-shadow:0 2px 5px #000}#toast{position:absolute;top:65px;left:50%;transform:translateX(-50%);font-weight:bold;color:#b7e36a;text-shadow:0 2px 6px #000}.center{width:min(400px,90vw);padding:28px;text-align:center;background:#111b20;border:1px solid #fff2}@media(max-width:650px){#menu{padding:12px}.panel{padding:22px}#help{display:none}#stats{left:7px;bottom:7px;min-width:140px}#weapon{right:7px;bottom:7px;min-width:140px}}
+/* Visual polish: restrained industrial palette, sharper panels, and clearer interface hierarchy. */
+.panel{backdrop-filter:blur(9px);background:linear-gradient(145deg,#111c20f2,#080e13f5);border-color:#c5d0c02b;box-shadow:0 26px 90px #000a,inset 0 1px #ffffff12}
+.title{letter-spacing:-2px;text-shadow:0 5px 28px #0008}
+.kicker{letter-spacing:3.5px;color:#c0dc83}
+p{color:#c4ceca}
+select{border-radius:2px;background:linear-gradient(180deg,#202d31,#121c20);border-color:#65716a66}
+button{transition:filter .16s ease,transform .16s ease,box-shadow .16s ease}
+button:hover{filter:brightness(1.12);transform:translateY(-1px)}
+.primary{box-shadow:0 5px 22px #b7e36a24}
+#top,#stats,#weapon{backdrop-filter:blur(8px);box-shadow:0 8px 28px #0005;border-color:#d9e4d22b}
+#top{border-top:2px solid #b7e36a}
+#stats,#weapon{border-bottom:2px solid #b7e36a55}
+#cross:before,#cross:after{box-shadow:0 0 5px #000,0 0 1px #fff}
+.note{color:#9daaa4}
 </style></head><body><div id="game"></div><div id="menu"><div class="panel"><div class="kicker">TACTICAL COMBAT SIMULATION // 01</div><div class="title">OPERATION:<br><span>IRON SIGHT</span></div><p>A first-person 3D combat sandbox. Choose a mission, gear up, and take on training bots across an industrial test range.</p><label>Mission type</label><select id="mode"><option value="bots">Bot Match — opposing squad</option><option value="campaign">Campaign — three sectors</option><option value="range">Training Range — free practice</option></select><label>Starting weapon</label><select id="weaponSelect"><option value="rifle">AR-4 Carbine</option><option value="smg">Viper SMG</option><option value="shotgun">Breach Shotgun</option><option value="marksman">M-7 Marksman Rifle</option></select><button class="primary" id="start">Deploy to range</button><button class="settingsBtn" id="openKeys">Edit key bindings</button><div class="note">WASD move · Mouse aim · Left click fire · R reload · 1–4 switch weapon · Shift sprint · C crouch · Space jump · Esc pause<br>Fictional arcade weapons and simulated targets.</div></div></div><div id="hud"><div id="top"><span id="objective">BOT MATCH</span>　•　<span id="clock">00:00</span>　•　<span id="score">SCORE 000</span></div><div id="cross"></div><div id="aimHint">IRON SIGHTS</div><div id="toast"></div><div id="help">WASD MOVE　SHIFT SPRINT<br>LEFT CLICK FIRE　RIGHT CLICK AIM<br>R RELOAD　1–4 WEAPONS　C CROUCH<br>SPACE JUMP　ESC PAUSE</div><div id="stats"><div class="row">VITALS <b id="health">100</b></div><div class="row">ARMOR <b id="armor">50</b></div><div class="row">TARGETS <b id="targets">0</b></div><div class="row">SECTOR <b id="sector">1 / 1</b></div></div><div id="weapon"><div id="weaponName">AR-4 CARBINE</div><div id="ammo">30 / 120</div><div class="row">FIRE MODE <b id="firemode">AUTO</b></div></div></div><div id="keySettings"><div id="keyPanel"><div class="kicker">CONTROL CONFIGURATION</div><h2>EDIT KEY BINDINGS</h2><div class="note">Select a binding, then press the key you want to use. Changes are saved in this browser.</div><div id="bindList"></div><button class="secondary" id="resetKeys">Restore defaults</button><button class="primary" id="closeKeys">Done</button></div></div><div id="pause" class="screen"><div class="center"><div class="kicker">MISSION PAUSED</div><h2>Mission paused</h2><button class="primary" id="resume">Resume mission</button><button class="secondary" id="quit">Return to menu</button></div></div><div id="end" class="screen" style="display:none"><div class="center"><div class="kicker">MISSION REPORT</div><h1 id="endTitle">MISSION COMPLETE</h1><p id="endText"></p><button class="primary" id="again">Play again</button><button class="secondary" id="endMenu">Main menu</button></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script>
 (()=>{const $=x=>document.getElementById(x);let scene,camera,renderer,clock,ray,weaponGroup;let running=false,paused=false,aiming=false,mode='bots',score=0,hp=100,armor=50,sector=1,sectorMax=1,elapsed=0,yaw=0,pitch=0,vy=0,grounded=true,crouch=false,mouse=false,aimMouse=false,reloading=false,reloadAt=0,lastShot=0,toastUntil=0,current='rifle',bots=[],keys={};const defs={rifle:{name:'AR-4 CARBINE',mag:30,res:120,rate:110,dmg:34,rel:1500,spread:.009,auto:true,color:0x424b4c},smg:{name:'VIPER SMG',mag:36,res:180,rate:75,dmg:20,rel:1350,spread:.018,auto:true,color:0x35454a},shotgun:{name:'BREACH SHOTGUN',mag:8,res:48,rate:720,dmg:13,rel:2000,spread:.075,pellets:7,color:0x55504a},marksman:{name:'M-7 MARKSMAN',mag:12,res:60,rate:430,dmg:78,rel:1800,spread:.002,color:0x454a42}};let solidMeshes=[];let ammo={};const defaultBinds={forward:'KeyW',back:'KeyS',left:'KeyA',right:'KeyD',sprint:'ShiftLeft',crouch:'KeyC',jump:'Space',reload:'KeyR',fire:'KeyF',aim:'KeyQ',rifle:'Digit1',smg:'Digit2',shotgun:'Digit3',marksman:'Digit4'};let binds={...defaultBinds};try{binds={...binds,...JSON.parse(localStorage.getItem('ironSightBinds')||'{}')}}catch(e){}let waitingBind=null;const bindNames={forward:'Move forward',back:'Move backward',left:'Move left',right:'Move right',sprint:'Sprint',crouch:'Crouch',jump:'Jump',reload:'Reload',fire:'Fire (keyboard)',aim:'Aim (hold)',rifle:'Equip carbine',smg:'Equip SMG',shotgun:'Equip shotgun',marksman:'Equip marksman rifle'};const down=name=>!!keys[binds[name]];function saveBinds(){localStorage.setItem('ironSightBinds',JSON.stringify(binds));renderBinds()}function renderBinds(){let host=$('bindList');if(!host)return;host.innerHTML='';for(let name of Object.keys(bindNames)){let row=document.createElement('div');row.className='bindRow';let label=document.createElement('span');label.textContent=bindNames[name];let btn=document.createElement('button');btn.textContent=waitingBind===name?'PRESS A KEY':(binds[name]||'Unassigned').replace('Key','').replace('Digit','');btn.className=waitingBind===name?'waiting':'';btn.onclick=()=>{waitingBind=name;renderBinds()};row.append(label,btn);host.appendChild(row)}}for(let k in defs)ammo[k]={mag:defs[k].mag,res:defs[k].res};
@@ -15,6 +29,45 @@ let stripe=mat(0xc2a84d),pipe=mat(0x343c3e,.38,.72),pallet=mat(0x65543f);
 for(let [x,z,rot] of [[-31,-7,0],[31,8,Math.PI/2],[-8,32,0],[12,-34,Math.PI/2]]){let rail=box(7,.12,.18,stripe,x,.07,z,false);rail.rotation.y=rot;for(let k=-2;k<=2;k++){let mark=box(.42,.13,.2,mat(0x222a29),x+k*1.2,.075,z-.01,false);mark.rotation.y=rot}}
 for(let [x,z] of [[-37,12],[38,-14],[-42,-31],[43,32]]){box(3,.18,2,pallet,x,.09,z,false);for(let k=-1;k<=1;k++)box(.12,.22,2.05,pipe,x+k*1.25,.2,z,false)}
 for(let [x,z] of [[-45,0],[45,0],[0,-48],[0,48]]){cylinder(.08,.12,4.8,pipe,x,2.4,z);let lamp=new THREE.Mesh(new THREE.BoxGeometry(.5,.18,.5),mat(0xb4b7a1,.25,.15));lamp.position.set(x,4.85,z);scene.add(lamp)}
+
+// Additional environment pass: architectural trim, signage, windows, vents, and ground dressing.
+let trim=mat(0x59615d,.72,.18),glassPane=new THREE.MeshStandardMaterial({color:0x35484a,roughness:.28,metalness:.28}),rust=mat(0x765a43,.88,.08),paint=mat(0x9a9b87,.82,.04);
+for(let [x,z,w,h] of [[-17,-14,14,5],[-34,18,10,4],[30,-26,12,5],[36,22,9,4]]){
+  box(w,h,.16,trim,x,h/2,z);
+  for(let wx=-1;wx<=1;wx++){box(1.45,1.25,.08,glassPane,x+wx*w*.27,h*.66,z-.12);box(1.6,.09,.12,metal,x+wx*w*.27,h*.66-.67,z-.18)}
+  box(w*.72,.12,.22,paint,x,h*.28,z-.18);
+  for(let vx=-2;vx<=2;vx++)box(.08,.7,.08,metal,x+vx*.34,h*.28,z-.31);
+}
+for(let [x,z,rot] of [[-29,-12,0],[29,13,Math.PI/2],[-4,39,0],[9,-41,Math.PI/2]]){
+  let panel=box(5.4,2.1,.18,trim,x,1.8,z,false);panel.rotation.y=rot;
+  for(let k=-2;k<=2;k++){let slat=box(.12,1.55,.12,metal,x+k*.9,1.8,z-.12,false);slat.rotation.y=rot}
+  let sign=box(2.4,.42,.1,yellow,x,3.25,z-.18,false);sign.rotation.y=rot;
+}
+for(let [x,z] of [[-40,-8],[40,8],[-12,44],[14,-45],[48,-30],[-49,28]]){
+  box(2.1,.12,1.6,rust,x,.08,z,false);
+  for(let k=-2;k<=2;k++)box(.08,.22,1.7,trim,x+k*.4,.22,z,false);
+  box(2.2,.08,.12,paint,x,.34,z-.82,false);
+}
+for(let [x,z] of [[-54,-16],[54,18],[-23,54],[22,-55],[59,48],[-60,-48]]){
+  cylinder(.08,.1,2.8,trim,x,1.4,z);
+  let lamp=new THREE.Mesh(new THREE.BoxGeometry(.55,.22,.55),new THREE.MeshStandardMaterial({color:0xd9d0a0,emissive:0x6c6240,emissiveIntensity:.28,roughness:.35}));
+  lamp.position.set(x,2.85,z);lamp.castShadow=true;scene.add(lamp);
+}
+// Scattered low-profile rubble and scrub break up otherwise empty ground.
+let rubbleMats=[mat(0x5b6059),mat(0x777568),mat(0x4b514d),mat(0x806f59)];
+for(let i=0;i<54;i++){
+  let x=(Math.random()-.5)*138,z=(Math.random()-.5)*138;
+  if(Math.abs(x)<9&&Math.abs(z)<9)continue;
+  let o=new THREE.Mesh(new THREE.DodecahedronGeometry(.12+Math.random()*.22,0),rubbleMats[i%rubbleMats.length]);
+  o.position.set(x,.02+Math.random()*.06,z);o.rotation.set(Math.random(),Math.random(),Math.random());o.scale.y=.35+Math.random()*.45;o.castShadow=true;scene.add(o);
+}
+for(let [x,z] of [[-58,5],[58,-4],[-33,-52],[35,53],[-61,42],[62,-43]]){
+  for(let j=0;j<5;j++){
+    let shrub=new THREE.Mesh(new THREE.DodecahedronGeometry(.28+Math.random()*.18,1),mat(0x4b5947,.98));
+    shrub.position.set(x+(Math.random()-.5)*1.8,.28,z+(Math.random()-.5)*1.8);shrub.scale.y=.55;shrub.castShadow=true;scene.add(shrub);
+  }
+}
+
 }
 function weapon(){
  if(weaponGroup)camera.remove(weaponGroup);
