@@ -102,6 +102,75 @@ function map(){
  }
  baseMapObjects=scene.children.slice(mapCaptureStart);baseMapColliders=solidMeshes.slice();baseMapDoors=doors.slice();baseMapWindows=breakableWindows.slice();
 }
+
+function buildMapLayout(layout){
+ for(const o of mapDecor)scene.remove(o);for(const l of mapLights)scene.remove(l);mapDecor=[];mapLights=[];
+ for(const o of layoutObjects)scene.remove(o);layoutObjects=[];
+ if(layout==='office'){baseMapObjects.forEach(o=>o.visible=true);solidMeshes=baseMapColliders.slice();doors=baseMapDoors.slice();breakableWindows=baseMapWindows.slice();destructibles=[];playerSpawn=[0,23];allySpawnPoints=[[-20,-5],[20,-5],[0,-22],[0,12]];enemySpawnPoints=[[-8,-13],[8,-13],[-8,-6],[8,-6],[0,-11]];return}
+ baseMapObjects.forEach(o=>o.visible=false);solidMeshes=[];doors=[];breakableWindows=[];destructibles=[];
+ const start=scene.children.length,wall=mat(0x7c8580),floor=mat(0x777d75),trim=mat(0x4b5754),wood=mat(0x8b7656);
+ box(52,.3,52,floor,0,-.18,0,false);
+ const W=(x,z,w,h=4,d=.4)=>box(w,h,d,wall,x,h/2,z);
+ const C=(x,z,w=2,d=2,h=1.4)=>box(w,h,d,wood,x,h/2,z);
+ if(layout==='warehouse'){
+  W(0,-25,50);W(0,25,50);box(.4,4,50,wall,-25,2,0);box(.4,4,50,wall,25,2,0);
+  for(let x of [-16,-8,8,16]){box(.35,4,.35,trim,x,2,-14);box(.35,4,.35,trim,x,2,14)}
+  for(let [x,z] of [[-16,-7],[-8,-7],[8,-7],[16,-7],[-16,7],[-8,7],[8,7],[16,7]])C(x,z,3,2.5,2.1);
+  for(let [x,z] of [[-4,-16],[4,-16],[-4,16],[4,16]])C(x,z,2,3,1.1);
+  playerSpawn=[0,22];allySpawnPoints=[[-20,2],[20,2],[-12,20],[12,20]];enemySpawnPoints=[[-15,-17],[15,-17],[-15,0],[15,0],[0,-18]];
+ }else if(layout==='lab'){
+  W(0,-25,50);W(0,25,50);box(.4,4,50,wall,-25,2,0);box(.4,4,50,wall,25,2,0);
+  for(let z of [-15,-5,5,15]){box(18,3.5,.35,wall,-16,1.75,z);box(18,3.5,.35,wall,16,1.75,z)}
+  for(let x of [-8,8])for(let z of [-10,0,10])C(x,z,2.4,2,1.1);
+  for(let x of [-20,20])for(let z of [-18,18])box(.25,3,5,trim,x,1.5,z,false);
+  playerSpawn=[0,22];allySpawnPoints=[[-20,0],[20,0],[-15,20],[15,20]];enemySpawnPoints=[[-15,-18],[15,-18],[-15,8],[15,8],[0,-17]];
+ }else if(layout==='mall'){
+  W(0,-25,50);W(0,25,50);box(.4,4,50,wall,-25,2,0);box(.4,4,50,wall,25,2,0);
+  for(let x of [-18,-9,9,18])for(let z of [-16,16])box(.8,4,.8,trim,x,2,z);
+  for(let x of [-17,17])for(let z of [-7,7]){box(9,3,.35,wall,x,1.5,z);C(x,z+2,4,2,1)}
+  for(let x of [-7,7])for(let z of [-8,8])C(x,z,3,2,1.1);
+  box(8,.65,2,wood,0,.32,-2);box(8,.65,2,wood,0,.32,3);
+  playerSpawn=[0,22];allySpawnPoints=[[-21,0],[21,0],[-15,20],[15,20]];enemySpawnPoints=[[-15,-17],[15,-17],[-15,4],[15,4],[0,-18]];
+ }else{
+  for(let [x,z] of [[-13,-13],[13,-13],[-13,13],[13,13]]){
+   box(10,3.6,.35,wall,x,1.8,z-5);box(10,3.6,.35,wall,x,1.8,z+5);
+   box(.35,3.6,10,wall,x-5,1.8,z);box(.35,3.6,10,wall,x+5,1.8,z);
+   box(10,.25,10,trim,x,3.7,z,false);C(x+(x<0?7:-7),z,2,3,1.1);
+  }
+  W(0,-25,50);W(0,25,50);box(.4,4,50,wall,-25,2,0);box(.4,4,50,wall,25,2,0);
+  for(let x of [-7,7])for(let z of [-22,22])box(7,.8,.35,trim,x,.4,z);
+  playerSpawn=[0,22];allySpawnPoints=[[-21,0],[21,0],[-8,21],[8,21]];enemySpawnPoints=[[-17,-18],[17,-18],[-17,4],[17,4],[0,-18]];
+ }
+ layoutObjects=scene.children.slice(start);
+}
+function setupObjective(){
+ if(objectiveMesh){scene.remove(objectiveMesh);objectiveMesh=null}for(const o of supplyObjects)scene.remove(o);supplyObjects=[];
+ if(objectiveMode==='control'||objectiveMode==='king'){
+  objectiveState={progress:0,done:false,supplies:0};let ring=new THREE.Mesh(new THREE.TorusGeometry(5,.12,8,48),new THREE.MeshBasicMaterial({color:0xb7e36a,transparent:true,opacity:.9}));ring.rotation.x=Math.PI/2;ring.position.set(0,.12,0);scene.add(ring);objectiveMesh=ring;
+ }else if(objectiveMode==='supply'){
+  objectiveState={progress:0,done:false,supplies:0,total:3};for(let [x,z] of [[-12,-10],[12,-10],[0,8]]){let g=new THREE.Group(),crate=new THREE.Mesh(new THREE.BoxGeometry(.9,.75,.9),mat(0x9a855c)),glow=new THREE.Mesh(new THREE.TorusGeometry(.62,.045,6,20),new THREE.MeshBasicMaterial({color:0xb7e36a}));crate.position.y=.4;glow.rotation.x=Math.PI/2;glow.position.y=.08;g.add(crate,glow);g.position.set(x,0,z);scene.add(g);supplyObjects.push(g)}
+ }else objectiveState={progress:0,done:false,supplies:0};
+}
+function updateObjective(dt){
+ if(!objectiveState||objectiveMode==='elimination'||mode==='range'||mode==='explore')return;
+ if(objectiveMode==='supply'){
+  for(let i=supplyObjects.length-1;i>=0;i--){let o=supplyObjects[i];if(Math.hypot(camera.position.x-o.position.x,camera.position.z-o.position.z)<1.7){scene.remove(o);supplyObjects.splice(i,1);objectiveState.supplies++;say('SUPPLY CACHE '+objectiveState.supplies+' / 3')}}
+  $('objective').textContent='SUPPLY RUN · '+objectiveState.supplies+' / 3';if(objectiveState.supplies>=3&&!objectiveState.done){objectiveState.done=true;finish(true)}return;
+ }
+ const friendly=(Math.hypot(camera.position.x,camera.position.z)<5?1:0)+friendlies.filter(b=>b.alive&&Math.hypot(b.x,b.z)<5).length;
+ const hostile=bots.filter(b=>b.alive&&Math.hypot(b.x,b.z)<5).length;
+ if(friendly>hostile)objectiveState.progress=Math.min(1,objectiveState.progress+dt*.055);else if(hostile>friendly)objectiveState.progress=Math.max(0,objectiveState.progress-dt*.045);
+ $('objective').textContent=(objectiveMode==='king'?'KING OF THE HILL':'CONTROL POINT')+' · '+Math.round(objectiveState.progress*100)+'%';
+ if(objectiveMesh){objectiveMesh.material.color.setHex(hostile>friendly?0xe36b63:0xb7e36a);objectiveMesh.rotation.z+=dt*.25}
+ if(objectiveState.progress>=1&&!objectiveState.done){objectiveState.done=true;finish(true)}
+}
+function profileRank(xp){return xp>=1200?'Veteran':xp>=700?'Specialist':xp>=350?'Operator':xp>=150?'Field Agent':'Recruit'}
+function updateProgressUI(){if(!$('rankText'))return;$('rankText').textContent=profileRank(progression.xp)+' · '+progression.xp+' XP';$('progressText').textContent=progression.matches+' matches · '+progression.wins+' wins · '+progression.credits+' credits · '+progression.elims+' eliminations';let sel=$('weaponSkin');if(sel){for(const o of sel.options){let req={standard:0,dark:100,tan:250,green:450}[o.value]||0;o.disabled=progression.xp<req;if(req)o.textContent=o.value==='dark'?'Midnight · 100 XP':o.value==='tan'?'Desert · 250 XP':'Forest · 450 XP'}}}
+function saveProgress(){localStorage.setItem('ironSightProgress',JSON.stringify(progression));updateProgressUI()}
+function beginSpectating(){spectating=true;spectatorIndex=friendlies.findIndex(b=>b.alive);bodyGroup.visible=false;if(weaponGroup)weaponGroup.visible=false;say('ELIMINATED — SPECTATING SQUAD · PRESS N TO SWITCH')}
+function updateSpectator(dt){let alive=friendlies.filter(b=>b.alive);if(!alive.length){finish(false);return}if(spectatorIndex<0||!friendlies[spectatorIndex]?.alive)spectatorIndex=friendlies.findIndex(b=>b.alive);let b=friendlies[spectatorIndex],a=b.g.rotation.y;camera.position.set(b.x-Math.sin(a)*3.8,2.5,b.z-Math.cos(a)*3.8);camera.lookAt(b.x,1.45,b.z);ai(dt,elapsed);drawMinimap();if(!friendlies.some(q=>q.alive))finish(false)}
+function updateReplay(dt){if(!replayFrames.length){replayMode=false;return}replayClock+=dt*6;let i=Math.min(replayFrames.length-1,Math.floor(replayClock)),f=replayFrames[i];camera.position.set(f.x,f.y,f.z);camera.rotation.set(f.pitch,f.yaw,0);if(i>=replayFrames.length-1){replayMode=false;$('replayBanner').style.display='none';$('end').style.display='flex'}}
+
 function weapon(){
  if(weaponGroup)camera.remove(weaponGroup);
  weaponGroup=new THREE.Group();camera.add(weaponGroup);weaponGroup.scale.set(.78,.78,.78);weaponGroup.position.y=-.18;
